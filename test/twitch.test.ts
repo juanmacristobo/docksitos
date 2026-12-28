@@ -35,6 +35,13 @@ test('mensaje con color, insignias y emotes en orden', () => {
   });
 });
 
+test('un mensaje destacado con puntos queda marcado', () => {
+  const { type, event } = fixtures.message;
+  const convertType = (message_type: string) => (fromTwitch(type, { ...event, message_type }, meta) as any).highlight;
+  assert.equal(convertType('channel_points_highlighted'), true);
+  assert.equal(convertType('text'), undefined);
+});
+
 test('el HTML de un mensaje queda como texto literal', () => {
   assert.deepEqual(convert('html').parts, [{ text: '<img src=x onerror=alert(1)> <b>hola</b>' }]);
 });

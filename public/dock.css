@@ -31,6 +31,8 @@ body {
 #feed .notice { margin: 1px 0; padding-block: 4px; border-left-color: #bf94ff; background: var(--notice); }
 #feed time { color: #aaa; font-size: 12px; line-height: 20px; font-variant-numeric: tabular-nums; }
 #feed .reply { overflow: hidden; color: #aaa; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+/* Los colores de los mensajes destacados en el chat de Twitch. */
+#feed .highlight { padding: 2px 4px; background: #755ebc; color: #fff; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 #feed .removed .content { opacity: .55; text-decoration: line-through; }
 
 #feed img { object-fit: contain; }

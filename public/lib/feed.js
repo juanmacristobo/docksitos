@@ -141,7 +141,12 @@ function renderLine(event, known, withTime) {
   const action = describe(event);
   if (action) line.className = 'notice';
   content.append(action);
-  if (event.parts?.length) content.append(action ? ' — ' : '', ...event.parts.map(renderPart));
+  if (event.parts?.length) {
+    const text = element('span', event.highlight ? 'highlight' : '');
+    if (event.highlight) text.append(element('span', 'sr-only', 'Destacado: '));
+    text.append(...event.parts.map(renderPart));
+    content.append(action ? ' — ' : '', text);
+  }
 
   if (withTime) {
     const time = element('time', '', clock.format(event.at));

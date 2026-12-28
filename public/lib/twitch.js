@@ -78,7 +78,8 @@ export function fromTwitch(type, event, { id, at }) {
     case 'channel.chat.message': {
       if (!event.message_id || !common.parts) return null;
       const reply = event.reply && { user: event.reply.parent_user_name, text: event.reply.parent_message_body };
-      const message = { ...common, reply: reply ?? undefined };
+      const highlight = event.message_type === 'channel_points_highlighted' || undefined;
+      const message = { ...common, reply: reply ?? undefined, highlight };
       return event.cheer?.bits ? { ...message, kind: 'tip', amount: event.cheer.bits } : { ...message, kind: 'message' };
     }
     case 'channel.chat.notification':

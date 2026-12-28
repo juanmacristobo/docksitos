@@ -16,6 +16,8 @@ export type FeedEvent = {
   color?: string;
   badges?: { id: string; label: string; image?: string }[];
   reply?: { user: string; text: string };
+  /** Mensaje destacado con puntos de canal. */
+  highlight?: boolean;
   /** Bits, Kicks, monedas, puntos, subs regaladas, meses o espectadores de la raid, según `kind`. */
   amount?: number;
   /** Nombre del regalo, de la recompensa o del nivel de sub. */
