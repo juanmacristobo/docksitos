@@ -1,0 +1,185 @@
+[
+  {
+    "type": "WebcastChatMessage",
+    "data": {
+      "common": {
+        "msgId": "9001",
+        "createTime": "1798437009617"
+      },
+      "user": {
+        "userId": "1001",
+        "nickname": "Ana",
+        "uniqueId": "ana_ejemplo"
+      },
+      "comment": "hola!",
+      "emotes": [
+        {
+          "placeInComment": 5,
+          "emote": {
+            "emoteId": "5001",
+            "image": {
+              "imageUrl": "https://example.com/emote.webp"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "type": "WebcastSocialMessage",
+    "data": {
+      "common": {
+        "msgId": "9001",
+        "createTime": "1798437009617",
+        "displayText": {
+          "displayType": "pm_main_follow_message_viewer_2",
+          "defaultPattern": "{0:user} followed the LIVE creator"
+        }
+      },
+      "user": {
+        "userId": "1001",
+        "nickname": "Ana",
+        "uniqueId": "ana_ejemplo"
+      },
+      "action": "1",
+      "shareCount": 0,
+      "followCount": 100
+    }
+  },
+  {
+    "type": "WebcastSocialMessage",
+    "data": {
+      "common": {
+        "msgId": "9001",
+        "createTime": "1798437009617",
+        "displayText": {
+          "displayType": "pm_mt_guidance_share",
+          "defaultPattern": "{0:user} shared the LIVE"
+        }
+      },
+      "user": {
+        "userId": "1001",
+        "nickname": "Ana",
+        "uniqueId": "ana_ejemplo"
+      },
+      "action": "3",
+      "shareCount": 38,
+      "followCount": 0
+    }
+  },
+  {
+    "type": "WebcastGiftMessage",
+    "data": {
+      "common": {
+        "msgId": "9001",
+        "createTime": "1798437009617",
+        "displayText": {
+          "displayType": "webcast_aweme_gift_send_messageNew",
+          "defaultPattern": "{0:user} sent {1:gift} × {2:string}"
+        }
+      },
+      "user": {
+        "userId": "1001",
+        "nickname": "Ana",
+        "uniqueId": "ana_ejemplo"
+      },
+      "giftId": 5655,
+      "groupId": "7001",
+      "repeatCount": 1,
+      "comboCount": 1,
+      "groupCount": 1,
+      "repeatEnd": 0,
+      "giftDetails": {
+        "id": "5655",
+        "giftName": "Rose",
+        "diamondCount": 1,
+        "giftType": 1,
+        "combo": true
+      }
+    }
+  },
+  {
+    "type": "WebcastGiftMessage",
+    "data": {
+      "common": {
+        "msgId": "9001",
+        "createTime": "1798437009617",
+        "displayText": {
+          "displayType": "webcast_aweme_gift_send_messageNew",
+          "defaultPattern": "{0:user} sent {1:gift} × {2:string}"
+        }
+      },
+      "user": {
+        "userId": "1001",
+        "nickname": "Ana",
+        "uniqueId": "ana_ejemplo"
+      },
+      "giftId": 7934,
+      "groupId": "7001",
+      "repeatCount": 1,
+      "comboCount": 1,
+      "groupCount": 1,
+      "repeatEnd": 0,
+      "giftDetails": {
+        "id": "7934",
+        "giftName": "Heart Me",
+        "diamondCount": 1,
+        "giftType": 4,
+        "combo": false
+      }
+    }
+  },
+  {
+    "type": "WebcastEnvelopeMessage",
+    "data": {
+      "common": {
+        "msgId": "9001",
+        "createTime": "1798437009617",
+        "displayText": {
+          "displayType": "pm_mt_treasure_box_sender_comment",
+          "defaultPattern": "{0:user} sent a Treasure Box with {1:image} x {2:string}"
+        }
+      },
+      "display": 1,
+      "envelopeInfo": {
+        "envelopeId": "8001",
+        "businessType": 21,
+        "sendUserName": "Ana",
+        "sendUserId": "1001",
+        "diamondCount": 100,
+        "peopleCount": 50,
+        "unpackAt": 1798449997
+      }
+    }
+  },
+  {
+    "type": "WebcastEnvelopeMessage",
+    "data": {
+      "common": {
+        "msgId": "9002",
+        "createTime": "1798437009617"
+      },
+      "display": 2,
+      "envelopeInfo": {
+        "envelopeId": "8001",
+        "businessType": 21,
+        "sendUserName": "",
+        "sendUserId": "",
+        "diamondCount": 0,
+        "peopleCount": 0,
+        "unpackAt": 0
+      }
+    }
+  },
+  {
+    "type": "WebcastRoomUserSeqMessage",
+    "data": {
+      "common": {
+        "msgId": "9001",
+        "createTime": "1798437009617"
+      },
+      "viewerCount": 3,
+      "totalUser": 3
+    }
+  }
+]

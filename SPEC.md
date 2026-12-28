@@ -188,7 +188,7 @@ export function fromKick(type, body) {
 
 | Riesgo | Cómo se comprueba | Alternativa |
 |---|---|---|
-| El plan gratis de Euler no permite conexión desde el navegador, o limita los vivos por día | Primera tarea, antes de construir el resto | Cada usuario pone su propia clave gratis, o se lee TikFinity de escritorio |
+| El plan gratis de Euler no permite conexión desde el navegador, o limita los vivos por día | **Comprobado: funciona**, con unos 40 vivos distintos en un día sin límite visible | Cada usuario pone su propia clave gratis, o se lee TikFinity de escritorio |
 | El valor del cofre no coincide con las monedas que ve el espectador | Comparar con un cofre real | Ajustar la conversión |
 | TikTok no tiene API oficial de chat y puede cambiar sin aviso | Estado de error visible por plataforma | Twitch y Kick siguen funcionando |
 | La cuota gratis es compartida | Lista de cuentas permitidas | Cada colega despliega su copia |

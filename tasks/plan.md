@@ -2,7 +2,7 @@
 
 Spec de origen: [SPEC.md](../SPEC.md) · Tareas: [todo.md](todo.md)
 
-Estado: **aprobado para T1 y T2**; las piezas que no dependen de TikTok avanzan en paralelo
+Estado: **T1 y T2 terminadas**; en pausa. Adelantado: login de Twitch (T3, sin login real) y conversión de eventos de Twitch y Kick
 
 ## Resumen
 

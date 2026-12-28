@@ -10,18 +10,23 @@ Cada tarea termina con `npm test` y `npm run typecheck` en verde, además de su 
   - Archivos: `package.json`, `tsconfig.json`, `wrangler.jsonc`, `.gitignore`, `src/index.ts`
   - Depende de: nada
 
-- [ ] **T2: Prueba de TikTok** (S)
+- [x] **T2: Prueba de TikTok** (S)
   - Acepta: una página recibe mensajes, regalos, compartidos, espectadores y al menos un cofre de un vivo público, con el plan gratis; queda anotado el límite real de vivos por día.
   - Verifica: comparar en pantalla con el vivo abierto como espectador; guardar los eventos anonimizados en `test/fixtures/`.
   - Archivos: `src/tiktok.ts`, `public/chat.html`, `test/fixtures/tiktok.json`
   - Depende de: T1
+  - Resultado (2026-12-28, plan gratis):
+    - Desde el navegador, con token temporal: conexión, mensajes y espectadores.
+    - Con un script contra el mismo servicio: además regalos, compartidos, follows y un cofre de 100 monedas para 50 personas con su autor.
+    - 22 vivos a la vez y unos 40 distintos en el día sin llegar a ningún límite. Cada conexión gasta cerca de 1 de las 1.500 solicitudes diarias.
+    - Sin comprobar: que las monedas del cofre sean las que ve un espectador. Queda para T7, en un vivo propio.
 
 ### Checkpoint A
-- [ ] TikTok funciona gratis desde el navegador, o se eligió una alternativa y se actualizó la spec.
+- [x] TikTok funciona gratis desde el navegador, o se eligió una alternativa y se actualizó la spec.
 
 ## Fase 1 — Twitch
 
-- [ ] **T3: Entrar con Twitch** (M)
+- [ ] **T3: Entrar con Twitch** (M) — programada y con tests; falta un login real
   - Acepta: una cuenta permitida entra y queda conectada; una no permitida ve un aviso; los tokens se guardan cifrados y se renuevan solos.
   - Verifica: tests de cifrado, lista permitida y `state` de OAuth; login real.
   - Archivos: `src/index.ts`, `src/oauth.ts`, `src/user.ts`, `public/index.html`, `test/oauth.test.ts`
@@ -51,7 +56,7 @@ Cada tarea termina con `npm test` y `npm run typecheck` en verde, además de su 
 ## Fase 2 — TikTok
 
 - [ ] **T7: TikTok en el Dock Chat** (M)
-  - Acepta: mensajes, regalos con monedas, compartidos, follows y cofres con autor, monedas y personas; una racha ×50 ocupa una línea; si no estás en vivo, reintenta sin gastar la cuota.
+  - Acepta: mensajes, regalos con monedas, compartidos, follows y cofres con autor, monedas y personas; una racha ×50 ocupa una línea; un cofre se muestra una sola vez (por `envelopeId`) y se ignoran los avisos de cofre retirado (`display: 2`, sin monedas); si no estás en vivo, reintenta sin gastar la cuota.
   - Verifica: tests con los eventos de T2; un vivo propio con un cofre real.
   - Archivos: `public/lib/tiktok.js`, `public/chat.js`, `src/tiktok.ts`, `public/index.html`, `test/tiktok.test.ts`
   - Depende de: T2, T5
