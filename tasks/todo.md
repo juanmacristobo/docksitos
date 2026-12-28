@@ -38,7 +38,7 @@ Cada tarea termina con `npm test` y `npm run typecheck` en verde, además de su 
   - Archivos: `src/session.ts`, `public/index.html`, `public/setup.js`, `test/session.test.ts`
   - Depende de: T3
 
-- [x] **T5: Dock Chat con Twitch** (M) — probada en OBS con un mensaje real; falta cortar internet 30 s y ver un borrado real
+- [x] **T5: Dock Chat con Twitch** (M) — probada en OBS con un mensaje real; borrado real comprobado; falta cortar internet 30 s
   - Acepta: cada línea sale como `[ícono] - Usuario: mensaje`, con color, insignias, emotes y respuestas; bits, subs y raids aparecen en línea; los mensajes borrados se tachan; se reconecta solo.
   - Verifica: tests del normalizador; mensaje con HTML que se ve como texto; cortar internet 30 s.
   - Archivos: `src/twitch.ts`, `public/chat.js`, `public/lib/twitch.js`, `public/lib/feed.js`, `test/twitch.test.ts`
@@ -57,7 +57,7 @@ Cada tarea termina con `npm test` y `npm run typecheck` en verde, además de su 
 ## Fase 2 — TikTok
 
 - [ ] **T7: TikTok en el Dock Chat** (M) — programada y probada con un vivo público; falta un vivo propio con un cofre real
-  - Acepta: mensajes, regalos con monedas, compartidos, follows y cofres con autor, monedas y personas; una racha ×50 ocupa una línea; un cofre se muestra una sola vez (por `envelopeId`) y se ignoran los avisos de cofre retirado (`display: 2`, sin monedas); si no estás en vivo, reintenta cuidando la cuota (cada intento gasta 1: 10 veces cada minuto y después cada 5).
+  - Acepta: mensajes, regalos con monedas, compartidos, follows y cofres con autor, monedas y personas; una racha ×50 ocupa una línea; un cofre se muestra una sola vez (por `envelopeId`) y se ignoran los avisos de cofre retirado (`display: 2`, sin monedas); si no estás en vivo, no reintenta solo (cada intento gasta 1 de la cuota): se conecta con un botón chico en el dock.
   - Verifica: tests con los eventos de T2; un vivo propio con un cofre real.
   - Archivos: `public/lib/tiktok.js`, `public/chat.js`, `src/tiktok.ts`, `public/index.html`, `test/tiktok.test.ts`
   - Depende de: T2, T5

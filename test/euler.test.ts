@@ -19,6 +19,7 @@ class FakeSocket {
 let events: any[];
 let statuses: any[];
 let reply: () => Response;
+let connect: () => void;
 const flush = async () => { for (let i = 0; i < 10; i++) await Promise.resolve(); await new Promise((ok) => setImmediate(ok)); };
 const last = () => FakeSocket.all.at(-1)!;
 const count = () => FakeSocket.all.length;
@@ -37,7 +38,7 @@ beforeEach(() => {
 afterEach(() => { mock.timers.reset(); mock.restoreAll(); });
 
 async function start() {
-  connectTikTok({ key: '42.secreto', onEvent: (event) => events.push(event), onStatus: (status) => statuses.push(status) });
+  connect = connectTikTok({ key: '42.secreto', onEvent: (event) => events.push(event), onStatus: (status) => statuses.push(status) });
   await flush();
 }
 
@@ -59,50 +60,32 @@ test('sin usuario de TikTok no conecta ni muestra nada', async () => {
   assert.equal(statuses.at(-1).message, '');
 });
 
-test('sin vivo o al terminar, reintenta cada minuto con un permiso nuevo', async () => {
+test('sin vivo, al terminar o con el límite alcanzado espera a que se pulse el botón', async () => {
   await start();
-  for (const code of [4404, 4005]) {
+  for (const [code, message] of [[4404, /@ana.live no está en vivo/], [4005, /@ana.live no está en vivo/], [4429, /límite/]] as const) {
     const before = count();
     last().onclose!({ code });
-    assert.deepEqual(statuses.at(-1), { state: 'live', message: 'TikTok: @ana.live no está en vivo.' });
-    mock.timers.tick(59_000);
+    assert.equal(statuses.at(-1).offline, true);
+    assert.match(statuses.at(-1).message, message);
+    mock.timers.tick(3600_000);
     await flush();
     assert.equal(count(), before);
-    mock.timers.tick(1000);
+
+    connect();
+    assert.equal(statuses.at(-1).state, 'connecting');
+    assert.ok(!statuses.at(-1).offline);
     await flush();
     assert.equal(count(), before + 1);
   }
 });
 
-test('después de 10 intentos sin vivo pasa a cada 5 minutos, porque cada uno gasta cuota', async () => {
+test('pulsar dos veces no abre dos conexiones', async () => {
   await start();
-  for (let i = 0; i < 10; i++) {
-    last().onclose!({ code: 4404 });
-    mock.timers.tick(60_000);
-    await flush();
-  }
-  assert.equal(count(), 11);
   last().onclose!({ code: 4404 });
-  mock.timers.tick(299_000);
+  connect();
+  connect();
   await flush();
-  assert.equal(count(), 11);
-  mock.timers.tick(1000);
-  await flush();
-  assert.equal(count(), 12);
-  last().onclose!({ code: 4005 });
-  mock.timers.tick(60_000);
-  await flush();
-  assert.equal(count(), 13);
-});
-
-test('con el límite gratis alcanzado espera 5 minutos', async () => {
-  await start();
-  last().onclose!({ code: 4429 });
-  assert.match(statuses.at(-1).message, /límite/);
-  mock.timers.tick(299_000);
-  await flush();
-  assert.equal(count(), 1);
-  mock.timers.tick(1000);
+  connect();
   await flush();
   assert.equal(count(), 2);
 });

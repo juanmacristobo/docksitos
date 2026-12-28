@@ -21,6 +21,10 @@ body {
 #status[data-state="error"] { padding: 6px 8px; background: #5c1a1a; color: #fff; font-size: 14px; }
 #status[data-state="error"]::before { content: "⚠ " / "Error: "; }
 
+.bar { display: flex; align-items: center; }
+.bar #status { flex: 1; min-width: 0; }
+#tiktok { min-height: 24px; margin: 2px 6px; padding: 0 8px; border: 1px solid #888; border-radius: 4px; background: #242428; color: #eee; font-size: 12px; white-space: nowrap; cursor: pointer; }
+
 .scroller { flex: 1; min-height: 0; overflow: hidden auto; }
 /* Invertida, el navegador deja la vista pegada abajo mientras nadie suba a leer. */
 .chat { display: flex; flex-direction: column-reverse; }

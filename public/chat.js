@@ -4,6 +4,7 @@ import { connectTwitch } from './lib/eventsub.js';
 import { createFeed } from './lib/feed.js';
 
 const statusLine = /** @type {HTMLElement} */ (document.querySelector('#status'));
+const tiktokButton = /** @type {HTMLButtonElement} */ (document.querySelector('#tiktok'));
 const list = /** @type {HTMLElement} */ (document.querySelector('#feed'));
 const key = location.hash.slice(1);
 const feed = createFeed(list, { max: 200, newestFirst: false });
@@ -37,5 +38,13 @@ connectTwitch({
 if (key) {
   // Sin insignias el chat igual sirve.
   loadBadges().catch((error) => console.error('No se cargaron las insignias:', error));
-  connectTikTok({ key, onEvent: feed.add, onStatus: (status) => showStatus('tiktok', status) });
+  const connect = connectTikTok({
+    key,
+    onEvent: feed.add,
+    onStatus: (status) => {
+      tiktokButton.hidden = !status.offline;
+      showStatus('tiktok', status);
+    },
+  });
+  tiktokButton.addEventListener('click', connect);
 }

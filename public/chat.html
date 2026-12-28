@@ -4,7 +4,10 @@
 <meta name="viewport" content="width=device-width">
 <title>docksitos · chat</title>
 <link rel="stylesheet" href="dock.css">
-<p id="status" role="status">Conectando…</p>
+<div class="bar">
+  <p id="status" role="status">Conectando…</p>
+  <button id="tiktok" type="button" aria-label="Conectar TikTok" title="Conectar TikTok" hidden><img class="platform" src="icons/tiktok.svg" alt=""> Conectar</button>
+</div>
 <!-- Sin anuncios automáticos: un chat rápido taparía al lector de pantalla. Se puede enfocar y leer. -->
 <div class="scroller chat" role="log" aria-live="off" aria-label="Chat" tabindex="0"><ul id="feed"></ul></div>
 <script type="module" src="chat.js"></script>
