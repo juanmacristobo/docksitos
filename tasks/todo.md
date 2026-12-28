@@ -4,8 +4,8 @@ Cada tarea termina con `npm test` y `npm run typecheck` en verde, además de su 
 
 ## Fase 0 — Base y riesgo
 
-- [ ] **T1: Proyecto base** (S)
-  - Acepta: `npm run dev` sirve una página; `npm test` y `npm run typecheck` pasan; `.gitignore` excluye `.dev.vars` y `node_modules`.
+- [x] **T1: Proyecto base** (S)
+  - Acepta: `npm run dev` sirve una página; `npm test` y `npm run typecheck` pasan; `.gitignore` excluye `.dev.vars` y `node_modules`; licencia MIT.
   - Verifica: abrir la página local.
   - Archivos: `package.json`, `tsconfig.json`, `wrangler.jsonc`, `.gitignore`, `src/index.ts`
   - Depende de: nada
@@ -28,7 +28,7 @@ Cada tarea termina con `npm test` y `npm run typecheck` en verde, además de su 
   - Depende de: T1
 
 - [ ] **T4: URLs privadas de los docks** (S)
-  - Acepta: la página muestra dos URLs para copiar; cada una abre su dock sin volver a entrar; "Regenerar" invalida las anteriores.
+  - Acepta: la página muestra dos URLs para copiar; cada una abre su dock sin volver a entrar; "Regenerar" invalida las anteriores; `/api/tiktok/token` exige sesión.
   - Verifica: tests de clave válida, inválida y regenerada.
   - Archivos: `src/session.ts`, `public/index.html`, `public/setup.js`, `test/session.test.ts`
   - Depende de: T3
@@ -105,9 +105,9 @@ Cada tarea termina con `npm test` y `npm run typecheck` en verde, además de su 
   - Depende de: T12
 
 - [ ] **T14: Guía para colegas** (S)
-  - Acepta: README con instalación, privacidad y cómo desplegar una copia propia; licencia incluida; un colega lo configura solo en menos de 5 minutos.
+  - Acepta: README con instalación, privacidad y cómo desplegar una copia propia; un colega lo configura solo en menos de 5 minutos.
   - Verifica: que un colega lo haga sin ayuda.
-  - Archivos: `README.md`, `LICENSE`
+  - Archivos: `README.md`
   - Depende de: T13
 
 ### Checkpoint E

@@ -2,7 +2,7 @@
 
 Spec de origen: [SPEC.md](../SPEC.md) · Tareas: [todo.md](todo.md)
 
-Estado: **pendiente de aprobación**
+Estado: **aprobado para T1 y T2**; las piezas que no dependen de TikTok avanzan en paralelo
 
 ## Resumen
 
@@ -63,4 +63,4 @@ Las claves se cargan en tu PC como secretos. No van al chat ni al repo.
 
 ## Preguntas abiertas
 
-- Licencia del código: propongo MIT, la más simple para que cualquiera lo use. Se agrega en T14.
+Ninguna. Licencia elegida: MIT.

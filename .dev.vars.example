@@ -1,0 +1,4 @@
+# Copia este archivo como .dev.vars y completa los valores. .dev.vars no se sube al repo.
+# https://www.eulerstream.com → Dashboard
+EULER_API_KEY=
+EULER_ACCOUNT_ID=

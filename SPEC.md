@@ -90,7 +90,7 @@ Kick ── webhook ─→ Cloudflare Worker ── WS ───┘        │
 | Euler Stream (plan Community) | Eventos de TikTok LIVE | Gratis: 25 conexiones simultáneas y 1.500 solicitudes/día, compartidas |
 | JavaScript sin framework | Docks | — |
 | TypeScript 7 + Wrangler 4 | Worker y despliegue (solo desarrollo) | Gratis |
-| GitHub | Repo público `docksitos` | Gratis |
+| GitHub | Repo público `docksitos`, licencia MIT | Gratis |
 
 **Por qué Cloudflare y no Vercel:** ambos admiten WebSockets, pero en Vercel la conexión se corta al llegar a la duración máxima de la función. En Cloudflare puede quedar abierta mientras el relay hiberna.
 
