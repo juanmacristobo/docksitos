@@ -2,6 +2,7 @@ import {
   authorizeUrl, exchangeCode, fetchProfile, isAllowed, isValidState, readCookie, revokeToken,
 } from './oauth.ts';
 import { createTikTokToken } from './tiktok.ts';
+import { badges, subscribe } from './twitch.ts';
 import { SESSION_SECONDS } from './user.ts';
 
 export { User } from './user.ts';
@@ -139,6 +140,8 @@ export default {
       case 'POST /api/dock-key': return dockKey(request, url, env);
       case 'POST /api/tiktok/token':
         return forDocks(request, env, () => createTikTokToken(env, url.searchParams.get('user') ?? ''));
+      case 'POST /api/twitch/subscribe': return forDocks(request, env, (id) => subscribe(env, id, request));
+      case 'GET /api/twitch/badges': return forDocks(request, env, (id) => badges(env, id));
     }
     return Response.json({ error: 'No encontrado' }, { status: 404 });
   },
