@@ -102,6 +102,7 @@ export function fromTwitch(type, event, { id, at }) {
         kind: 'redeem',
         label: automaticRewards[event.reward.type] ?? event.reward.type,
         amount: event.reward.channel_points,
+        highlight: event.reward.type === 'send_highlighted_message' || undefined,
       } : null;
   }
   return null;

@@ -98,6 +98,7 @@ test('canjes propios y automáticos', () => {
     ...redeem,
     label: 'Destacar mi mensaje',
     amount: 100,
+    highlight: true,
     parts: [
       { text: 'miren ' },
       { text: 'VoHiYo', image: 'https://static-cdn.jtvnw.net/emoticons/v2/81274/static/dark/2.0' },
