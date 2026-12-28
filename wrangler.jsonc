@@ -4,5 +4,16 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "public" },
-  "secrets": { "required": ["EULER_API_KEY", "EULER_ACCOUNT_ID"] }
+  "durable_objects": { "bindings": [{ "name": "USERS", "class_name": "User" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["User"] }],
+  "secrets": {
+    "required": [
+      "EULER_API_KEY",
+      "EULER_ACCOUNT_ID",
+      "TWITCH_CLIENT_ID",
+      "TWITCH_CLIENT_SECRET",
+      "TOKEN_KEY",
+      "ALLOWED_TWITCH_LOGINS"
+    ]
+  }
 }

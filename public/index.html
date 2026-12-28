@@ -3,6 +3,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <title>docksitos</title>
-<h1>docksitos</h1>
-<p>Docks livianos de chat y actividad para OBS.</p>
+<style>
+  body { margin: 0; background: #111; color: #eee; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 36rem; margin: 0 auto; padding: 2rem 1rem; }
+  a, button { display: inline-block; padding: .6rem 1.2rem; border: 0; border-radius: 6px; background: #772ce8; color: #fff; font: inherit; text-decoration: none; cursor: pointer; }
+  button { background: #333; }
+  :focus-visible { outline: 3px solid #bf94ff; outline-offset: 2px; }
+  [hidden] { display: none; }
+</style>
+<main>
+  <h1>docksitos</h1>
+  <p>Docks livianos de chat y actividad para OBS.</p>
+  <p id="status" role="status">Cargando…</p>
+  <a id="login" href="/auth/twitch" hidden>Entrar con Twitch</a>
+  <button id="logout" type="button" hidden>Salir</button>
+</main>
+<script type="module" src="setup.js"></script>
 </html>

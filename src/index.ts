@@ -1,10 +1,106 @@
+import {
+  authorizeUrl, exchangeCode, fetchProfile, isAllowed, isValidState, readCookie, revokeToken,
+} from './oauth.ts';
 import { createTikTokToken } from './tiktok.ts';
+import { SESSION_SECONDS } from './user.ts';
+
+export { User } from './user.ts';
+
+function cookie(url: URL, name: string, value: string, maxAge: number): string {
+  const secure = url.protocol === 'http:' && url.hostname === 'localhost' ? '' : '; Secure';
+  return `${name}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; SameSite=Lax${secure}`;
+}
+
+function readSession(request: Request): { id: string; secret: string } | null {
+  const [, id, secret] = readCookie(request, 'session')?.match(/^(\d{1,20})\.([0-9a-f-]{36})$/) ?? [];
+  return id ? { id, secret } : null;
+}
+
+async function getUser(request: Request, env: Env) {
+  const session = readSession(request);
+  const user = session && (await env.USERS.getByName(session.id).me(session.secret));
+  // Quitar a alguien de la lista también corta sus sesiones abiertas.
+  return user && isAllowed(env.ALLOWED_TWITCH_LOGINS, user.login) ? user : null;
+}
+
+function startLogin(url: URL, env: Env): Response {
+  const state = crypto.randomUUID();
+  return new Response(null, {
+    status: 302,
+    headers: {
+      location: authorizeUrl(env.TWITCH_CLIENT_ID, `${url.origin}/auth/twitch/callback`, state),
+      'set-cookie': cookie(url, 'state', state, 600),
+      'cache-control': 'no-store',
+    },
+  });
+}
+
+async function finishLogin(request: Request, url: URL, env: Env): Promise<Response> {
+  const headers = new Headers({ 'cache-control': 'no-store' });
+  headers.append('set-cookie', cookie(url, 'state', '', 0));
+
+  /** `message` es siempre un texto fijo: se inserta sin escapar. */
+  const notice = (status: number, message: string) => {
+    headers.set('content-type', 'text/html; charset=utf-8');
+    return new Response(
+      `<!doctype html><html lang="es"><meta name="viewport" content="width=device-width"><title>docksitos</title>
+<style>body{margin:2rem;background:#111;color:#eee;font:16px/1.5 system-ui,sans-serif}a{color:#bf94ff}</style>
+<main><h1>No se pudo entrar</h1><p>${message}</p><p><a href="/">Volver</a></p></main></html>`,
+      { status, headers },
+    );
+  };
+
+  if (!isValidState(url.searchParams.get('state'), readCookie(request, 'state'))) {
+    return notice(400, 'El intento de entrada venció o no es válido. Prueba de nuevo.');
+  }
+  if (url.searchParams.get('error') === 'access_denied') {
+    return notice(403, 'Cancelaste el permiso en Twitch. Sin él, docksitos no puede conectarse a tu canal.');
+  }
+
+  try {
+    const code = url.searchParams.get('code');
+    if (!code) throw new Error(`Twitch volvió sin código (${url.searchParams.get('error')})`);
+    const tokens = await exchangeCode(env, code, `${url.origin}/auth/twitch/callback`);
+    const profile = await fetchProfile(env, tokens.access);
+    if (!isAllowed(env.ALLOWED_TWITCH_LOGINS, profile.login)) {
+      await revokeToken(env, tokens.access).catch((error) => console.error(error.message));
+      return notice(403, 'Tu cuenta de Twitch no está en la lista de cuentas permitidas. No se guardó nada.');
+    }
+    const secret = await env.USERS.getByName(profile.id).login(profile, tokens);
+    headers.append('set-cookie', cookie(url, 'session', `${profile.id}.${secret}`, SESSION_SECONDS));
+    headers.set('location', '/');
+    return new Response(null, { status: 302, headers });
+  } catch (error) {
+    console.error('Falló la entrada con Twitch:', (error as Error).message);
+    return notice(502, 'No se pudo completar la conexión con Twitch. Prueba de nuevo en un momento.');
+  }
+}
+
+async function logout(request: Request, url: URL, env: Env): Promise<Response> {
+  if (request.headers.get('origin') !== url.origin) {
+    return Response.json({ error: 'Origen no permitido' }, { status: 403 });
+  }
+  const session = readSession(request);
+  if (session) await env.USERS.getByName(session.id).logout(session.secret);
+  return new Response(null, { status: 204, headers: { 'set-cookie': cookie(url, 'session', '', 0) } });
+}
+
+async function me(request: Request, env: Env): Promise<Response> {
+  const headers = { 'cache-control': 'no-store' };
+  const user = await getUser(request, env);
+  if (!user) return Response.json({ error: 'No has entrado' }, { status: 401, headers });
+  return Response.json({ login: user.login, name: user.name, reconnect: user.reconnect }, { headers });
+}
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (request.method === 'POST' && url.pathname === '/api/tiktok/token') {
-      return createTikTokToken(env, url.searchParams.get('user') ?? '');
+    switch (`${request.method} ${url.pathname}`) {
+      case 'GET /auth/twitch': return startLogin(url, env);
+      case 'GET /auth/twitch/callback': return finishLogin(request, url, env);
+      case 'POST /auth/logout': return logout(request, url, env);
+      case 'GET /api/me': return me(request, env);
+      case 'POST /api/tiktok/token': return createTikTokToken(env, url.searchParams.get('user') ?? '');
     }
     return Response.json({ error: 'No encontrado' }, { status: 404 });
   },
