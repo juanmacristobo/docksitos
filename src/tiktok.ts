@@ -1,11 +1,12 @@
 type EulerEnv = { EULER_API_KEY: string; EULER_ACCOUNT_ID: string };
 
-export async function createTikTokToken(env: EulerEnv, input: string): Promise<Response> {
-  const user = input.trim().replace(/^@/, '').toLowerCase();
-  if (!/^[a-z0-9_.]{2,24}$/.test(user)) {
-    return Response.json({ error: 'Usuario de TikTok no válido' }, { status: 400 });
-  }
+/** Usuario sin @ y en minúsculas, o null si no puede ser de TikTok. */
+export function parseTikTokUser(input: unknown): string | null {
+  const user = typeof input === 'string' ? input.trim().replace(/^@/, '').toLowerCase() : '';
+  return /^[a-z0-9_.]{2,24}$/.test(user) ? user : null;
+}
 
+export async function createTikTokToken(env: EulerEnv, user: string): Promise<Response> {
   const response = await fetch(`https://api.eulerstream.com/accounts/${env.EULER_ACCOUNT_ID}/jwt/create`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': env.EULER_API_KEY },

@@ -196,10 +196,17 @@ export function createFeed(list, { max, newestFirst }) {
   }
 
   return {
-    /** Ignora los ids que ya están en la lista. @param {FeedEvent} event */
+    /** Ignora los ids que ya están en la lista, salvo una racha de regalos que creció: actualiza su línea. @param {FeedEvent} event */
     add(event) {
       const key = `${event.platform}/${event.id}`;
-      if (lines.has(key)) return;
+      const shown = lines.get(key);
+      if (shown) {
+        if (event.kind === 'gift' && (event.amount ?? 0) > (shown.event.amount ?? 0)) {
+          shown.event = event;
+          shown.line.replaceChildren(...renderLine(event, known, newestFirst).childNodes);
+        }
+        return;
+      }
       const line = renderLine(event, known, newestFirst);
       lines.set(key, { event, line });
       // Con la página oculta no hay cuadros: las líneas esperan aquí, con el mismo tope.

@@ -2,7 +2,7 @@
 
 Spec de origen: [SPEC.md](../SPEC.md) · Tareas: [todo.md](todo.md)
 
-Estado: **T1, T2 y T3 terminadas**. Adelantado: conversión de eventos de Twitch y Kick. Sigue: T4 a T6
+Estado: **T1 a T6 terminadas y probadas en OBS**. T7 programada; falta un vivo propio. Sigue: desplegar (Checkpoint B)
 
 ## Resumen
 

@@ -29,16 +29,26 @@ export class User extends DurableObject<Env> {
     return secret;
   }
 
-  async me(secret: string): Promise<(Profile & { reconnect: boolean }) | null> {
+  async me(secret: string): Promise<(Profile & { reconnect: boolean; tiktok: string | null }) | null> {
     const { kv } = this.ctx.storage;
     const expiresAt = kv.get<number>(`session:${await sha256(secret)}`);
     const profile = kv.get<Profile>('profile');
     if (!profile || !expiresAt || expiresAt <= Date.now()) return null;
-    return { ...profile, reconnect: !kv.get('tokens') };
+    return { ...profile, reconnect: !kv.get('tokens'), tiktok: await this.tiktokUser() };
   }
 
   async logout(secret: string): Promise<void> {
     this.ctx.storage.kv.delete(`session:${await sha256(secret)}`);
+  }
+
+  async tiktokUser(): Promise<string | null> {
+    return this.ctx.storage.kv.get<string>('tiktok') ?? null;
+  }
+
+  async setTikTokUser(user: string | null): Promise<void> {
+    const { kv } = this.ctx.storage;
+    if (user) kv.put('tiktok', user);
+    else kv.delete('tiktok');
   }
 
   /** Secreto de las URLs de los docks. Se guarda cifrado, no como hash, para poder volver a mostrarlo. */

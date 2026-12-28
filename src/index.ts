@@ -1,7 +1,7 @@
 import {
   authorizeUrl, exchangeCode, fetchProfile, isAllowed, isValidState, readCookie, revokeToken,
 } from './oauth.ts';
-import { createTikTokToken } from './tiktok.ts';
+import { createTikTokToken, parseTikTokUser } from './tiktok.ts';
 import { badges, subscribe } from './twitch.ts';
 import { SESSION_SECONDS } from './user.ts';
 
@@ -109,7 +109,7 @@ async function logout(request: Request, url: URL, env: Env): Promise<Response> {
 async function me(request: Request, env: Env): Promise<Response> {
   const user = await getUser(request, env);
   if (!user) return unauthorized();
-  return Response.json({ login: user.login, name: user.name, reconnect: user.reconnect }, { headers: NO_STORE });
+  return Response.json({ login: user.login, name: user.name, reconnect: user.reconnect, tiktok: user.tiktok }, { headers: NO_STORE });
 }
 
 async function dockKey(request: Request, url: URL, env: Env): Promise<Response> {
@@ -121,6 +121,25 @@ async function dockKey(request: Request, url: URL, env: Env): Promise<Response> 
   const account = env.USERS.getByName(user.id);
   const secret = await (renew ? account.renewDockSecret() : account.dockSecret());
   return Response.json({ key: `${user.id}.${secret}` }, { headers: NO_STORE });
+}
+
+/** Un usuario vacío quita TikTok. */
+async function saveTikTokUser(request: Request, url: URL, env: Env): Promise<Response> {
+  const rejection = rejectForeignOrigin(request, url);
+  if (rejection) return rejection;
+  const account = await getUser(request, env);
+  if (!account) return unauthorized();
+  const { user: input } = ((await request.json().catch(() => null)) ?? {}) as { user?: unknown };
+  const user = parseTikTokUser(input);
+  if (!user && input !== '') return Response.json({ error: 'Usuario de TikTok no válido' }, { status: 400 });
+  await env.USERS.getByName(account.id).setTikTokUser(user);
+  return Response.json({ user });
+}
+
+/** Solo da acceso al canal guardado: una URL de dock filtrada no sirve para mirar otros con la cuota de Euler. */
+async function tiktokToken(env: Env, userId: string): Promise<Response> {
+  const user = await env.USERS.getByName(userId).tiktokUser();
+  return user ? createTikTokToken(env, user) : Response.json({ user: null }, { headers: NO_STORE });
 }
 
 async function forDocks(request: Request, env: Env, reply: (userId: string) => Promise<Response>): Promise<Response> {
@@ -138,8 +157,8 @@ export default {
       case 'GET /api/me': return me(request, env);
       case 'GET /api/dock-key':
       case 'POST /api/dock-key': return dockKey(request, url, env);
-      case 'POST /api/tiktok/token':
-        return forDocks(request, env, () => createTikTokToken(env, url.searchParams.get('user') ?? ''));
+      case 'POST /api/tiktok/user': return saveTikTokUser(request, url, env);
+      case 'POST /api/tiktok/token': return forDocks(request, env, (id) => tiktokToken(env, id));
       case 'POST /api/twitch/subscribe': return forDocks(request, env, (id) => subscribe(env, id, request));
       case 'GET /api/twitch/badges': return forDocks(request, env, (id) => badges(env, id));
     }

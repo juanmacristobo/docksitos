@@ -70,3 +70,25 @@ test('quitar a alguien de la lista también corta sus docks', async () => {
   env.ALLOWED_TWITCH_LOGINS = 'beto';
   assert.equal(await tiktok(call, bearer(key)), 401);
 });
+
+test('el usuario de TikTok se guarda con la sesión, y el dock solo puede conectarse a ese', async () => {
+  const { call, cookie, key } = await createSession();
+  const euler = mockFetch(() => Response.json({ token: 'jwt' }));
+  const dock = { method: 'POST', headers: { authorization: `Bearer ${key}` } };
+  const save = (user: unknown, headers: Record<string, string> = { cookie, origin: ORIGIN }) =>
+    call('/api/tiktok/user', { method: 'POST', headers, body: JSON.stringify({ user }) });
+
+  assert.deepEqual(await (await call('/api/tiktok/token', dock)).json(), { user: null });
+  assert.equal(euler.mock.callCount(), 0);
+
+  assert.equal((await save('ana', { cookie })).status, 403);
+  assert.equal((await save('ana', { authorization: `Bearer ${key}`, origin: ORIGIN })).status, 401);
+  for (const user of ['../otra', 'a', 5, null]) assert.equal((await save(user)).status, 400);
+
+  assert.deepEqual(await (await save(' @Ana.Live ')).json(), { user: 'ana.live' });
+  assert.equal(((await (await call('/api/me', { headers: { cookie } })).json()) as any).tiktok, 'ana.live');
+  assert.deepEqual(await (await call('/api/tiktok/token?user=otra', dock)).json(), { user: 'ana.live', token: 'jwt' });
+
+  assert.deepEqual(await (await save('')).json(), { user: null });
+  assert.deepEqual(await (await call('/api/tiktok/token', dock)).json(), { user: null });
+});

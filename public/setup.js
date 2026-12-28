@@ -6,6 +6,9 @@ const docks = /** @type {HTMLElement} */ (document.querySelector('#docks'));
 const docksStatus = /** @type {HTMLElement} */ (document.querySelector('#docks-status'));
 const reveal = /** @type {HTMLButtonElement} */ (document.querySelector('#reveal'));
 const regenerate = /** @type {HTMLButtonElement} */ (document.querySelector('#regenerate'));
+const tiktok = /** @type {HTMLFormElement} */ (document.querySelector('#tiktok'));
+const tiktokUser = /** @type {HTMLInputElement} */ (document.querySelector('#tiktok-user'));
+const tiktokStatus = /** @type {HTMLElement} */ (document.querySelector('#tiktok-status'));
 const chatUrl = /** @type {HTMLInputElement} */ (document.querySelector('#chat-url'));
 const activityUrl = /** @type {HTMLInputElement} */ (document.querySelector('#activity-url'));
 
@@ -36,6 +39,8 @@ async function showAccount() {
     login.hidden = false;
   }
   logout.hidden = false;
+  tiktokUser.value = user.tiktok ?? '';
+  tiktok.hidden = false;
   await loadDocks('GET').catch(() => { statusLine.textContent += '. No se pudieron cargar las URLs de tus docks: recarga la página.'; });
 }
 
@@ -70,6 +75,27 @@ regenerate.addEventListener('click', async () => {
     docksStatus.textContent = 'No se pudieron regenerar. Recarga la página y prueba de nuevo.';
   }
   regenerate.disabled = false;
+});
+
+tiktok.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  tiktokStatus.textContent = '';
+  const response = await fetch('/api/tiktok/user', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ user: tiktokUser.value.trim() }),
+  }).catch(() => null);
+  if (response?.status === 400) {
+    tiktokStatus.textContent = 'Ese usuario no es válido. Escríbelo como aparece en tu perfil, por ejemplo @ana.live.';
+    return;
+  }
+  if (!response?.ok) {
+    tiktokStatus.textContent = 'No se pudo guardar. Recarga la página y prueba de nuevo.';
+    return;
+  }
+  const { user } = await response.json();
+  tiktokUser.value = user ?? '';
+  tiktokStatus.textContent = `${user ? `Guardado: @${user}` : 'TikTok quitado'}. Vuelve a abrir el Dock Chat en OBS para aplicarlo.`;
 });
 
 logout.addEventListener('click', async () => {

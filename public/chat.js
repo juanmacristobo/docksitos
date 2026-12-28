@@ -1,4 +1,5 @@
 // @ts-check
+import { connectTikTok } from './lib/euler.js';
 import { connectTwitch } from './lib/eventsub.js';
 import { createFeed } from './lib/feed.js';
 
@@ -15,14 +16,26 @@ async function loadBadges() {
 // Cambiar solo la clave en la URL no recarga la página.
 addEventListener('hashchange', () => location.reload());
 
+/** @typedef {{ state: 'connecting' | 'live' | 'error', message: string }} Status */
+/** @type {Record<string, Status>} */
+const statuses = {};
+
+/** Una sola línea para todas las plataformas, con el peor estado. @param {string} platform @param {Status} status */
+function showStatus(platform, status) {
+  statuses[platform] = status;
+  const all = Object.values(statuses);
+  statusLine.dataset.state = ['error', 'connecting', 'live'].find((state) => all.some((one) => one.state === state));
+  statusLine.textContent = all.map(({ message }) => message).filter(Boolean).join(' ');
+}
+
 connectTwitch({
   dock: 'chat',
   key,
   onEvent: (event) => (event.kind === 'remove' ? feed.remove(event) : feed.add(event)),
-  onStatus: ({ state, message }) => {
-    statusLine.dataset.state = state;
-    statusLine.textContent = message;
-  },
+  onStatus: (status) => showStatus('twitch', status),
 });
-// Sin insignias el chat igual sirve.
-if (key) loadBadges().catch((error) => console.error('No se cargaron las insignias:', error));
+if (key) {
+  // Sin insignias el chat igual sirve.
+  loadBadges().catch((error) => console.error('No se cargaron las insignias:', error));
+  connectTikTok({ key, onEvent: feed.add, onStatus: (status) => showStatus('tiktok', status) });
+}
