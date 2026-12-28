@@ -79,6 +79,21 @@ test('sin vivo, al terminar o con el límite alcanzado espera a que se pulse el 
   }
 });
 
+test('con la sala creada espera sin conectar, y conecta sola cuando empieza el vivo', async () => {
+  reply = () => Response.json({ user: 'ana.live', waiting: true });
+  await start();
+  assert.match(statuses.at(-1).message, /sala creada/);
+  assert.ok(!statuses.at(-1).offline);
+  mock.timers.tick(10_000);
+  await flush();
+  assert.equal(count(), 0);
+
+  reply = () => Response.json({ user: 'ana.live', token: 'jwt' });
+  mock.timers.tick(10_000);
+  await flush();
+  assert.equal(count(), 1);
+});
+
 test('pulsar dos veces no abre dos conexiones', async () => {
   await start();
   last().onclose!({ code: 4404 });

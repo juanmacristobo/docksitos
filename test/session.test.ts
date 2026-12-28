@@ -92,3 +92,28 @@ test('el usuario de TikTok se guarda con la sesión, y el dock solo puede conect
   assert.deepEqual(await (await save('')).json(), { user: null });
   assert.deepEqual(await (await call('/api/tiktok/token', dock)).json(), { user: null });
 });
+
+test('con la sala de TikTok creada pero sin empezar, dice que hay que esperar', async () => {
+  const { call, key, user } = await createSession().then((app) => ({ ...app, user: app.objects.get('42')!.user }));
+  await user.setTikTokUser('ana.live');
+  mock.method(console, 'error', () => {});
+  let room = () => Response.json({ data: { user: { status: 1 } } });
+  mockFetch((url, init) => {
+    if (!url.startsWith('https://www.tiktok.com/')) return Response.json({ token: 'jwt' });
+    assert.equal(new URL(url).searchParams.get('uniqueId'), 'ana.live');
+    assert.match((init.headers as Record<string, string>)['user-agent'], /Chrome/);
+    return room();
+  });
+  const ask = async () => (await call('/api/tiktok/token', { method: 'POST', headers: bearer(key) })).json();
+  assert.deepEqual(await ask(), { user: 'ana.live', waiting: true });
+
+  // Con el vivo empezado, o si TikTok no contesta como se espera, decide Euler.
+  for (const reply of [
+    () => Response.json({ data: { user: { status: 2 } } }),
+    () => new Response('<html>', { status: 403 }),
+    () => { throw new TypeError('sin red'); },
+  ]) {
+    room = reply;
+    assert.deepEqual(await ask(), { user: 'ana.live', token: 'jwt' });
+  }
+});

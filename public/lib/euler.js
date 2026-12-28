@@ -7,6 +7,8 @@ const STREAM_ENDED = 4005;
 const LIMIT_REACHED = 4429;
 
 const MAX_RETRY_MS = 30_000;
+/** Mientras la sala está creada y sin empezar. No gasta cuota de Euler. */
+const WAITING_MS = 10_000;
 const HEALTHY_MS = 30_000;
 /** Un vivo manda el número de espectadores cada pocos segundos: tanto silencio es una conexión muerta. */
 const SILENCE_MS = 90_000;
@@ -79,6 +81,11 @@ export function connectTikTok({ key, onEvent, onStatus }) {
       return retrySoon();
     }
     if (!session.user) return onStatus({ state: 'live', message: '' });
+    if (session.waiting) {
+      onStatus({ state: 'connecting', message: 'TikTok: sala creada. Se conecta solo cuando empieces a transmitir.' });
+      retryTimer = setTimeout(connect, WAITING_MS);
+      return;
+    }
     open(session);
   }
 

@@ -14,21 +14,23 @@ export const KEY = Buffer.alloc(32, 7).toString('base64');
 export const secrets = { TWITCH_CLIENT_ID: 'id-app', TWITCH_CLIENT_SECRET: 'secreto-app', TOKEN_KEY: KEY };
 export const profile = { id: '42', login: 'ana', name: 'Ana' };
 
-export function createUser() {
+export function createUser(env: object = secrets) {
   const data = new Map<string, any>();
+  const alarm: { at: number | null } = { at: null };
   const kv = {
     get: (key: string) => data.get(key),
     put: (key: string, value: unknown) => data.set(key, value),
     delete: (key: string) => data.delete(key),
     list: ({ prefix }: { prefix: string }) => [...data].filter(([key]) => key.startsWith(prefix)),
   };
-  return { data, user: new User({ storage: { kv } } as any, secrets as any) };
+  const storage = { kv, getAlarm: async () => alarm.at, setAlarm: async (at: number) => { alarm.at = at; } };
+  return { data, alarm, user: new User({ storage } as any, env as any) };
 }
 
 export function createApp(allowed: string) {
   const objects = new Map<string, ReturnType<typeof createUser>>();
   const getByName = (id: string) => {
-    if (!objects.has(id)) objects.set(id, createUser());
+    if (!objects.has(id)) objects.set(id, createUser(env));
     return objects.get(id)!.user;
   };
   const env = { ...secrets, ALLOWED_TWITCH_LOGINS: allowed, USERS: { getByName } } as any;

@@ -1,5 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
-import { decrypt, encrypt, isTokenValid, renewTokens, sha256, type Profile, type Tokens } from './oauth.ts';
+import { decrypt, encrypt, isAllowed, isTokenValid, renewTokens, sha256, type Profile, type Tokens } from './oauth.ts';
+import { closeDocks, openSubscriptions } from './twitch.ts';
 
 export const SESSION_SECONDS = 30 * 24 * 60 * 60;
 const RENEW_MARGIN_MS = 5 * 60 * 1000;
@@ -73,6 +74,23 @@ export class User extends DurableObject<Env> {
     if (!sealed) return null;
     const matches = (await sha256(secret)) === (await sha256(await decrypt(this.env.TOKEN_KEY, sealed)));
     return matches ? kv.get<Profile>('profile') ?? null : null;
+  }
+
+  /** Mientras haya un dock abierto, `alarm` valida el token cada hora aunque nadie lo pida. */
+  async keepValidated(): Promise<void> {
+    const { storage } = this.ctx;
+    if ((await storage.getAlarm()) === null) await storage.setAlarm(Date.now() + VALIDATE_EVERY_MS);
+  }
+
+  async alarm(): Promise<void> {
+    const profile = this.ctx.storage.kv.get<Profile>('profile');
+    try {
+      if (!isAllowed(this.env.ALLOWED_TWITCH_LOGINS, profile?.login ?? '')) return await closeDocks(this.env, this);
+      if (!(await openSubscriptions(this.env, this)).length) return;
+    } catch (error) {
+      console.error('Falló la revisión de cada hora:', (error as Error).message);
+    }
+    await this.keepValidated();
   }
 
   /**

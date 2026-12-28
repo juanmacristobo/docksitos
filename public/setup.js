@@ -16,10 +16,11 @@ const activityUrl = /** @type {HTMLInputElement} */ (document.querySelector('#ac
 async function loadDocks(method) {
   const response = await fetch('/api/dock-key', { method });
   if (!response.ok) throw new Error(`/api/dock-key respondió ${response.status}`);
-  const { key } = await response.json();
+  const { key, closed } = await response.json();
   chatUrl.value = `${location.origin}/chat#${key}`;
   activityUrl.value = `${location.origin}/activity#${key}`;
   docks.hidden = false;
+  return closed;
 }
 
 async function showAccount() {
@@ -69,8 +70,8 @@ regenerate.addEventListener('click', async () => {
   regenerate.disabled = true;
   docksStatus.textContent = '';
   try {
-    await loadDocks('POST');
-    docksStatus.textContent = 'URLs regeneradas. Copia las nuevas y pégalas en OBS.';
+    const closed = await loadDocks('POST');
+    docksStatus.textContent = `URLs regeneradas. Copia las nuevas y pégalas en OBS.${closed ? '' : ' No se pudieron cortar los docks que ya estaban abiertos: ciérralos.'}`;
   } catch {
     docksStatus.textContent = 'No se pudieron regenerar. Recarga la página y prueba de nuevo.';
   }

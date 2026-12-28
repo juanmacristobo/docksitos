@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, mock, test } from 'node:test';
-import { createSession, mockFetch } from './helpers.ts';
+import { createSession, mockFetch, ORIGIN } from './helpers.ts';
 
 beforeEach(() => { mock.method(console, 'error', () => {}); });
 afterEach(() => mock.restoreAll());
@@ -133,4 +133,79 @@ test('las insignias del canal ganan a las globales', async () => {
     'subscriber/0': { label: 'propia', image: 'https://cdn/propia' },
     'vip/1': { label: 'VIP', image: 'https://cdn/VIP' },
   });
+});
+
+/** Twitch con dos suscripciones de docks abiertos y una de otro transporte. */
+function mockOpenDocks() {
+  const deleted: string[] = [];
+  let validations = 0;
+  const open = [
+    { id: 'a', transport: { method: 'websocket' } },
+    { id: 'b', transport: { method: 'websocket' } },
+    { id: 'c', transport: { method: 'webhook' } },
+  ];
+  mockFetch((url, init) => {
+    if (url.endsWith('/oauth2/validate')) {
+      validations++;
+      return Response.json({});
+    }
+    if (init.method === 'DELETE') {
+      deleted.push(new URL(url).searchParams.get('id')!);
+      return new Response(null, { status: 204 });
+    }
+    if (init.method === 'POST') return accepted();
+    assert.equal(url, `${EVENTSUB}?status=enabled`);
+    return Response.json({ data: open });
+  });
+  return { deleted, open, validations: () => validations };
+}
+
+test('regenerar la clave corta los docks abiertos; si Twitch falla, avisa', async () => {
+  const { deleted } = mockOpenDocks();
+  const { call, cookie } = await createSession();
+  const renew = async () => (await call('/api/dock-key', { method: 'POST', headers: { cookie, origin: ORIGIN } })).json() as Promise<any>;
+  assert.equal((await renew()).closed, true);
+  assert.deepEqual(deleted, ['a', 'b']);
+
+  mock.restoreAll();
+  mock.method(console, 'error', () => {});
+  mockFetch(() => new Response('caído', { status: 503 }));
+  const { key, closed } = await renew();
+  assert.ok(key);
+  assert.equal(closed, false);
+});
+
+test('con un dock abierto valida el token cada hora, y deja de hacerlo al cerrarlo', async () => {
+  mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  try {
+    const { open, validations } = mockOpenDocks();
+    const { call, key, objects } = await createSession();
+    const { alarm, user } = objects.get('42')!;
+    const HOUR = 3600_000;
+    /** Como Cloudflare: la alarma deja de estar programada al dispararse. */
+    const fire = async () => { mock.timers.tick(HOUR); alarm.at = null; await (user as any).alarm(); };
+
+    const body = JSON.stringify({ sessionId: 's-1', dock: 'chat' });
+    await call('/api/twitch/subscribe', { method: 'POST', headers: { authorization: `Bearer ${key}` }, body });
+    assert.equal(alarm.at, Date.now() + HOUR);
+    await fire();
+    assert.equal(validations(), 1);
+    assert.equal(alarm.at, Date.now() + HOUR);
+
+    open.length = 0;
+    await fire();
+    assert.equal(alarm.at, null);
+  } finally {
+    mock.timers.reset();
+  }
+});
+
+test('quitar a alguien de la lista corta sus docks abiertos en la siguiente revisión', async () => {
+  const { deleted } = mockOpenDocks();
+  const { env, objects } = await createSession();
+  env.ALLOWED_TWITCH_LOGINS = 'beto';
+  const { alarm, user } = objects.get('42')!;
+  await (user as any).alarm();
+  assert.deepEqual(deleted, ['a', 'b']);
+  assert.equal(alarm.at, null);
 });

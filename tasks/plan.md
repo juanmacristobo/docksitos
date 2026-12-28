@@ -2,7 +2,7 @@
 
 Spec de origen: [SPEC.md](../SPEC.md) · Tareas: [todo.md](todo.md)
 
-Estado: **T1 a T6 terminadas y probadas en OBS**. T7 programada; falta un vivo propio. Sigue: desplegar (Checkpoint B)
+Estado: **T1 a T6 terminadas y probadas en OBS**. T7 probada en un vivo propio; falta un cofre real. Sigue: desplegar (Checkpoint B), listo para hacerlo con tu OK
 
 ## Resumen
 
