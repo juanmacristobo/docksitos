@@ -1,0 +1,909 @@
+{
+  "message": {
+    "type": "channel.chat.message",
+    "event": {
+      "broadcaster_user_id": "1001",
+      "broadcaster_user_login": "canal_demo",
+      "broadcaster_user_name": "Canal_Demo",
+      "chatter_user_id": "2001",
+      "chatter_user_login": "ana_demo",
+      "chatter_user_name": "Ana_Demo",
+      "message_id": "chat-1",
+      "message": {
+        "text": "hola Kappa demoBaile",
+        "fragments": [
+          {
+            "type": "text",
+            "text": "hola ",
+            "cheermote": null,
+            "emote": null,
+            "mention": null
+          },
+          {
+            "type": "emote",
+            "text": "Kappa",
+            "cheermote": null,
+            "emote": {
+              "id": "25",
+              "emote_set_id": "0",
+              "owner_id": "0",
+              "format": [
+                "static"
+              ]
+            },
+            "mention": null
+          },
+          {
+            "type": "text",
+            "text": " ",
+            "cheermote": null,
+            "emote": null,
+            "mention": null
+          },
+          {
+            "type": "emote",
+            "text": "demoBaile",
+            "cheermote": null,
+            "emote": {
+              "id": "emotesv2_demo",
+              "emote_set_id": "0",
+              "owner_id": "0",
+              "format": [
+                "static",
+                "animated"
+              ]
+            },
+            "mention": null
+          }
+        ]
+      },
+      "color": "#00FF7F",
+      "badges": [
+        {
+          "set_id": "moderator",
+          "id": "1",
+          "info": ""
+        },
+        {
+          "set_id": "subscriber",
+          "id": "12",
+          "info": "16"
+        },
+        {
+          "set_id": "premium",
+          "id": "1",
+          "info": ""
+        }
+      ],
+      "message_type": "text",
+      "cheer": null,
+      "reply": null,
+      "channel_points_custom_reward_id": null,
+      "channel_points_animation_id": null,
+      "source_broadcaster_user_id": null,
+      "source_broadcaster_user_login": null,
+      "source_broadcaster_user_name": null,
+      "source_message_id": null,
+      "source_badges": null,
+      "is_source_only": null
+    }
+  },
+  "html": {
+    "type": "channel.chat.message",
+    "event": {
+      "broadcaster_user_id": "1001",
+      "broadcaster_user_login": "canal_demo",
+      "broadcaster_user_name": "Canal_Demo",
+      "chatter_user_id": "2002",
+      "chatter_user_login": "beto_demo",
+      "chatter_user_name": "Beto_Demo",
+      "message_id": "chat-2",
+      "message": {
+        "text": "<img src=x onerror=alert(1)> <b>hola</b>",
+        "fragments": [
+          {
+            "type": "text",
+            "text": "<img src=x onerror=alert(1)> <b>hola</b>",
+            "cheermote": null,
+            "emote": null,
+            "mention": null
+          }
+        ]
+      },
+      "color": "",
+      "badges": [],
+      "message_type": "text",
+      "cheer": null,
+      "reply": null,
+      "channel_points_custom_reward_id": null,
+      "channel_points_animation_id": null,
+      "source_broadcaster_user_id": null,
+      "source_broadcaster_user_login": null,
+      "source_broadcaster_user_name": null,
+      "source_message_id": null,
+      "source_badges": null,
+      "is_source_only": null
+    }
+  },
+  "reply": {
+    "type": "channel.chat.message",
+    "event": {
+      "broadcaster_user_id": "1001",
+      "broadcaster_user_login": "canal_demo",
+      "broadcaster_user_name": "Canal_Demo",
+      "chatter_user_id": "2002",
+      "chatter_user_login": "beto_demo",
+      "chatter_user_name": "Beto_Demo",
+      "message_id": "chat-3",
+      "message": {
+        "text": "@Ana_Demo buenas",
+        "fragments": [
+          {
+            "type": "mention",
+            "text": "@Ana_Demo",
+            "cheermote": null,
+            "emote": null,
+            "mention": {
+              "user_id": "2001",
+              "user_name": "Ana_Demo",
+              "user_login": "ana_demo"
+            }
+          },
+          {
+            "type": "text",
+            "text": " buenas",
+            "cheermote": null,
+            "emote": null,
+            "mention": null
+          }
+        ]
+      },
+      "color": "",
+      "badges": [],
+      "message_type": "text",
+      "cheer": null,
+      "reply": {
+        "parent_message_id": "chat-1",
+        "parent_message_body": "hola",
+        "parent_user_id": "2001",
+        "parent_user_name": "Ana_Demo",
+        "parent_user_login": "ana_demo",
+        "thread_message_id": "chat-1",
+        "thread_user_id": "2001",
+        "thread_user_name": "Ana_Demo",
+        "thread_user_login": "ana_demo"
+      },
+      "channel_points_custom_reward_id": null,
+      "channel_points_animation_id": null,
+      "source_broadcaster_user_id": null,
+      "source_broadcaster_user_login": null,
+      "source_broadcaster_user_name": null,
+      "source_message_id": null,
+      "source_badges": null,
+      "is_source_only": null
+    }
+  },
+  "cheer": {
+    "type": "channel.chat.message",
+    "event": {
+      "broadcaster_user_id": "1001",
+      "broadcaster_user_login": "canal_demo",
+      "broadcaster_user_name": "Canal_Demo",
+      "chatter_user_id": "2001",
+      "chatter_user_login": "ana_demo",
+      "chatter_user_name": "Ana_Demo",
+      "message_id": "chat-4",
+      "message": {
+        "text": "Cheer100 vamos",
+        "fragments": [
+          {
+            "type": "cheermote",
+            "text": "Cheer100",
+            "cheermote": {
+              "prefix": "cheer",
+              "bits": 100,
+              "tier": 100
+            },
+            "emote": null,
+            "mention": null
+          },
+          {
+            "type": "text",
+            "text": " vamos",
+            "cheermote": null,
+            "emote": null,
+            "mention": null
+          }
+        ]
+      },
+      "color": "",
+      "badges": [],
+      "message_type": "text",
+      "cheer": {
+        "bits": 100
+      },
+      "reply": null,
+      "channel_points_custom_reward_id": null,
+      "channel_points_animation_id": null,
+      "source_broadcaster_user_id": null,
+      "source_broadcaster_user_login": null,
+      "source_broadcaster_user_name": null,
+      "source_message_id": null,
+      "source_badges": null,
+      "is_source_only": null
+    }
+  },
+  "sub": {
+    "type": "channel.chat.notification",
+    "event": {
+      "broadcaster_user_id": "1001",
+      "broadcaster_user_login": "canal_demo",
+      "broadcaster_user_name": "Canal_Demo",
+      "chatter_user_id": "2001",
+      "chatter_user_login": "ana_demo",
+      "chatter_user_name": "Ana_Demo",
+      "chatter_is_anonymous": false,
+      "color": "",
+      "badges": [],
+      "system_message": "",
+      "message_id": "notice-sub",
+      "message": {
+        "text": "",
+        "fragments": []
+      },
+      "notice_type": "sub",
+      "sub": {
+        "sub_tier": "1000",
+        "is_prime": true,
+        "duration_months": 1,
+        "is_free_trial": false
+      },
+      "resub": null,
+      "sub_gift": null,
+      "community_sub_gift": null,
+      "gift_paid_upgrade": null,
+      "prime_paid_upgrade": null,
+      "pay_it_forward": null,
+      "raid": null,
+      "unraid": null,
+      "announcement": null,
+      "shared_chat_sub": null,
+      "source_broadcaster_user_id": null,
+      "source_broadcaster_user_login": null,
+      "source_broadcaster_user_name": null,
+      "source_message_id": null,
+      "source_badges": null,
+      "is_source_only": null
+    }
+  },
+  "resub": {
+    "type": "channel.chat.notification",
+    "event": {
+      "broadcaster_user_id": "1001",
+      "broadcaster_user_login": "canal_demo",
+      "broadcaster_user_name": "Canal_Demo",
+      "chatter_user_id": "2001",
+      "chatter_user_login": "ana_demo",
+      "chatter_user_name": "Ana_Demo",
+      "chatter_is_anonymous": false,
+      "color": "",
+      "badges": [],
+      "system_message": "",
+      "message_id": "notice-resub",
+      "message": {
+        "text": "diez meses",
+        "fragments": [
+          {
+            "type": "text",
+            "text": "diez meses",
+            "cheermote": null,
+            "emote": null,
+            "mention": null
+          }
+        ]
+      },
+      "notice_type": "resub",
+      "sub": null,
+      "resub": {
+        "cumulative_months": 10,
+        "duration_months": 0,
+        "streak_months": null,
+        "sub_tier": "2000",
+        "is_prime": false,
+        "is_gift": false,
+        "gifter_is_anonymous": null,
+        "gifter_user_id": null,
+        "gifter_user_name": null,
+        "gifter_user_login": null,
+        "is_free_trial": false
+      },
+      "sub_gift": null,
+      "community_sub_gift": null,
+      "gift_paid_upgrade": null,
+      "prime_paid_upgrade": null,
+      "pay_it_forward": null,
+      "raid": null,
+      "unraid": null,
+      "announcement": null,
+      "shared_chat_sub": null,
+      "source_broadcaster_user_id": null,
+      "source_broadcaster_user_login": null,
+      "source_broadcaster_user_name": null,
+      "source_message_id": null,
+      "source_badges": null,
+      "is_source_only": null
+    }
+  },
+  "subGift": {
+    "type": "channel.chat.notification",
+    "event": {
+      "broadcaster_user_id": "1001",
+      "broadcaster_user_login": "canal_demo",
+      "broadcaster_user_name": "Canal_Demo",
+      "chatter_user_id": "2001",
+      "chatter_user_login": "ana_demo",
+      "chatter_user_name": "Ana_Demo",
+      "chatter_is_anonymous": false,
+      "color": "",
+      "badges": [],
+      "system_message": "",
+      "message_id": "notice-sub_gift",
+      "message": {
+        "text": "",
+        "fragments": []
+      },
+      "notice_type": "sub_gift",
+      "sub": null,
+      "resub": null,
+      "sub_gift": {
+        "duration_months": 1,
+        "cumulative_total": 3,
+        "recipient_user_id": "2003",
+        "recipient_user_name": "Caro_Demo",
+        "recipient_user_login": "caro_demo",
+        "sub_tier": "1000",
+        "community_gift_id": null
+      },
+      "community_sub_gift": null,
+      "gift_paid_upgrade": null,
+      "prime_paid_upgrade": null,
+      "pay_it_forward": null,
+      "raid": null,
+      "unraid": null,
+      "announcement": null,
+      "shared_chat_sub": null,
+      "source_broadcaster_user_id": null,
+      "source_broadcaster_user_login": null,
+      "source_broadcaster_user_name": null,
+      "source_message_id": null,
+      "source_badges": null,
+      "is_source_only": null
+    }
+  },
+  "communitySubGift": {
+    "type": "channel.chat.notification",
+    "event": {
+      "broadcaster_user_id": "1001",
+      "broadcaster_user_login": "canal_demo",
+      "broadcaster_user_name": "Canal_Demo",
+      "chatter_user_id": "2001",
+      "chatter_user_login": "ana_demo",
+      "chatter_user_name": "Ana_Demo",
+      "chatter_is_anonymous": false,
+      "color": "",
+      "badges": [],
+      "system_message": "",
+      "message_id": "notice-community_sub_gift",
+      "message": {
+        "text": "",
+        "fragments": []
+      },
+      "notice_type": "community_sub_gift",
+      "sub": null,
+      "resub": null,
+      "sub_gift": null,
+      "community_sub_gift": {
+        "id": "regalo-1",
+        "total": 5,
+        "sub_tier": "1000",
+        "cumulative_total": 8
+      },
+      "gift_paid_upgrade": null,
+      "prime_paid_upgrade": null,
+      "pay_it_forward": null,
+      "raid": null,
+      "unraid": null,
+      "announcement": null,
+      "shared_chat_sub": null,
+      "source_broadcaster_user_id": null,
+      "source_broadcaster_user_login": null,
+      "source_broadcaster_user_name": null,
+      "source_message_id": null,
+      "source_badges": null,
+      "is_source_only": null
+    }
+  },
+  "subGiftFromCommunity": {
+    "type": "channel.chat.notification",
+    "event": {
+      "broadcaster_user_id": "1001",
+      "broadcaster_user_login": "canal_demo",
+      "broadcaster_user_name": "Canal_Demo",
+      "chatter_user_id": "2001",
+      "chatter_user_login": "ana_demo",
+      "chatter_user_name": "Ana_Demo",
+      "chatter_is_anonymous": false,
+      "color": "",
+      "badges": [],
+      "system_message": "",
+      "message_id": "notice-sub_gift",
+      "message": {
+        "text": "",
+        "fragments": []
+      },
+      "notice_type": "sub_gift",
+      "sub": null,
+      "resub": null,
+      "sub_gift": {
+        "duration_months": 1,
+        "cumulative_total": null,
+        "recipient_user_id": "2003",
+        "recipient_user_name": "Caro_Demo",
+        "recipient_user_login": "caro_demo",
+        "sub_tier": "1000",
+        "community_gift_id": "regalo-1"
+      },
+      "community_sub_gift": null,
+      "gift_paid_upgrade": null,
+      "prime_paid_upgrade": null,
+      "pay_it_forward": null,
+      "raid": null,
+      "unraid": null,
+      "announcement": null,
+      "shared_chat_sub": null,
+      "source_broadcaster_user_id": null,
+      "source_broadcaster_user_login": null,
+      "source_broadcaster_user_name": null,
+      "source_message_id": null,
+      "source_badges": null,
+      "is_source_only": null
+    }
+  },
+  "anonymousGift": {
+    "type": "channel.chat.notification",
+    "event": {
+      "broadcaster_user_id": "1001",
+      "broadcaster_user_login": "canal_demo",
+      "broadcaster_user_name": "Canal_Demo",
+      "chatter_user_id": null,
+      "chatter_user_login": null,
+      "chatter_user_name": null,
+      "chatter_is_anonymous": true,
+      "color": "",
+      "badges": [],
+      "system_message": "",
+      "message_id": "notice-community_sub_gift",
+      "message": {
+        "text": "",
+        "fragments": []
+      },
+      "notice_type": "community_sub_gift",
+      "sub": null,
+      "resub": null,
+      "sub_gift": null,
+      "community_sub_gift": {
+        "id": "regalo-2",
+        "total": 2,
+        "sub_tier": "3000",
+        "cumulative_total": null
+      },
+      "gift_paid_upgrade": null,
+      "prime_paid_upgrade": null,
+      "pay_it_forward": null,
+      "raid": null,
+      "unraid": null,
+      "announcement": null,
+      "shared_chat_sub": null,
+      "source_broadcaster_user_id": null,
+      "source_broadcaster_user_login": null,
+      "source_broadcaster_user_name": null,
+      "source_message_id": null,
+      "source_badges": null,
+      "is_source_only": null
+    }
+  },
+  "giftPaidUpgrade": {
+    "type": "channel.chat.notification",
+    "event": {
+      "broadcaster_user_id": "1001",
+      "broadcaster_user_login": "canal_demo",
+      "broadcaster_user_name": "Canal_Demo",
+      "chatter_user_id": "2001",
+      "chatter_user_login": "ana_demo",
+      "chatter_user_name": "Ana_Demo",
+      "chatter_is_anonymous": false,
+      "color": "",
+      "badges": [],
+      "system_message": "",
+      "message_id": "notice-gift_paid_upgrade",
+      "message": {
+        "text": "",
+        "fragments": []
+      },
+      "notice_type": "gift_paid_upgrade",
+      "sub": null,
+      "resub": null,
+      "sub_gift": null,
+      "community_sub_gift": null,
+      "gift_paid_upgrade": {
+        "gifter_is_anonymous": true,
+        "gifter_user_id": null,
+        "gifter_user_name": null,
+        "gifter_user_login": null
+      },
+      "prime_paid_upgrade": null,
+      "pay_it_forward": null,
+      "raid": null,
+      "unraid": null,
+      "announcement": null,
+      "shared_chat_sub": null,
+      "source_broadcaster_user_id": null,
+      "source_broadcaster_user_login": null,
+      "source_broadcaster_user_name": null,
+      "source_message_id": null,
+      "source_badges": null,
+      "is_source_only": null
+    }
+  },
+  "primePaidUpgrade": {
+    "type": "channel.chat.notification",
+    "event": {
+      "broadcaster_user_id": "1001",
+      "broadcaster_user_login": "canal_demo",
+      "broadcaster_user_name": "Canal_Demo",
+      "chatter_user_id": "2001",
+      "chatter_user_login": "ana_demo",
+      "chatter_user_name": "Ana_Demo",
+      "chatter_is_anonymous": false,
+      "color": "",
+      "badges": [],
+      "system_message": "",
+      "message_id": "notice-prime_paid_upgrade",
+      "message": {
+        "text": "",
+        "fragments": []
+      },
+      "notice_type": "prime_paid_upgrade",
+      "sub": null,
+      "resub": null,
+      "sub_gift": null,
+      "community_sub_gift": null,
+      "gift_paid_upgrade": null,
+      "prime_paid_upgrade": {
+        "sub_tier": "1000"
+      },
+      "pay_it_forward": null,
+      "raid": null,
+      "unraid": null,
+      "announcement": null,
+      "shared_chat_sub": null,
+      "source_broadcaster_user_id": null,
+      "source_broadcaster_user_login": null,
+      "source_broadcaster_user_name": null,
+      "source_message_id": null,
+      "source_badges": null,
+      "is_source_only": null
+    }
+  },
+  "raid": {
+    "type": "channel.chat.notification",
+    "event": {
+      "broadcaster_user_id": "1001",
+      "broadcaster_user_login": "canal_demo",
+      "broadcaster_user_name": "Canal_Demo",
+      "chatter_user_id": "2002",
+      "chatter_user_login": "beto_demo",
+      "chatter_user_name": "Beto_Demo",
+      "chatter_is_anonymous": false,
+      "color": "",
+      "badges": [],
+      "system_message": "",
+      "message_id": "notice-raid",
+      "message": {
+        "text": "",
+        "fragments": []
+      },
+      "notice_type": "raid",
+      "sub": null,
+      "resub": null,
+      "sub_gift": null,
+      "community_sub_gift": null,
+      "gift_paid_upgrade": null,
+      "prime_paid_upgrade": null,
+      "pay_it_forward": null,
+      "raid": {
+        "user_id": "2002",
+        "user_name": "Beto_Demo",
+        "user_login": "beto_demo",
+        "viewer_count": 42,
+        "profile_image_url": "https://example.com/beto.png"
+      },
+      "unraid": null,
+      "announcement": null,
+      "shared_chat_sub": null,
+      "source_broadcaster_user_id": null,
+      "source_broadcaster_user_login": null,
+      "source_broadcaster_user_name": null,
+      "source_message_id": null,
+      "source_badges": null,
+      "is_source_only": null
+    }
+  },
+  "announcement": {
+    "type": "channel.chat.notification",
+    "event": {
+      "broadcaster_user_id": "1001",
+      "broadcaster_user_login": "canal_demo",
+      "broadcaster_user_name": "Canal_Demo",
+      "chatter_user_id": "2001",
+      "chatter_user_login": "ana_demo",
+      "chatter_user_name": "Ana_Demo",
+      "chatter_is_anonymous": false,
+      "color": "",
+      "badges": [],
+      "system_message": "",
+      "message_id": "notice-announcement",
+      "message": {
+        "text": "aviso",
+        "fragments": [
+          {
+            "type": "text",
+            "text": "aviso",
+            "cheermote": null,
+            "emote": null,
+            "mention": null
+          }
+        ]
+      },
+      "notice_type": "announcement",
+      "sub": null,
+      "resub": null,
+      "sub_gift": null,
+      "community_sub_gift": null,
+      "gift_paid_upgrade": null,
+      "prime_paid_upgrade": null,
+      "pay_it_forward": null,
+      "raid": null,
+      "unraid": null,
+      "announcement": {
+        "color": "PRIMARY"
+      },
+      "shared_chat_sub": null,
+      "source_broadcaster_user_id": null,
+      "source_broadcaster_user_login": null,
+      "source_broadcaster_user_name": null,
+      "source_message_id": null,
+      "source_badges": null,
+      "is_source_only": null
+    }
+  },
+  "sharedChatSub": {
+    "type": "channel.chat.notification",
+    "event": {
+      "broadcaster_user_id": "1001",
+      "broadcaster_user_login": "canal_demo",
+      "broadcaster_user_name": "Canal_Demo",
+      "chatter_user_id": "2001",
+      "chatter_user_login": "ana_demo",
+      "chatter_user_name": "Ana_Demo",
+      "chatter_is_anonymous": false,
+      "color": "",
+      "badges": [],
+      "system_message": "",
+      "message_id": "notice-shared_chat_sub",
+      "message": {
+        "text": "",
+        "fragments": []
+      },
+      "notice_type": "shared_chat_sub",
+      "sub": null,
+      "resub": null,
+      "sub_gift": null,
+      "community_sub_gift": null,
+      "gift_paid_upgrade": null,
+      "prime_paid_upgrade": null,
+      "pay_it_forward": null,
+      "raid": null,
+      "unraid": null,
+      "announcement": null,
+      "shared_chat_sub": {
+        "sub_tier": "1000",
+        "is_prime": false,
+        "duration_months": 1,
+        "is_free_trial": false
+      },
+      "source_broadcaster_user_id": "1002",
+      "source_broadcaster_user_login": "otro_demo",
+      "source_broadcaster_user_name": "Otro_Demo",
+      "source_message_id": "otro-1",
+      "source_badges": [],
+      "is_source_only": false
+    }
+  },
+  "bits": {
+    "type": "channel.bits.use",
+    "event": {
+      "user_id": "2001",
+      "user_login": "ana_demo",
+      "user_name": "Ana_Demo",
+      "broadcaster_user_id": "1001",
+      "broadcaster_user_login": "canal_demo",
+      "broadcaster_user_name": "Canal_Demo",
+      "bits": 100,
+      "type": "cheer",
+      "power_up": null,
+      "custom_power_up": null,
+      "message": {
+        "text": "Cheer100 vamos",
+        "fragments": [
+          {
+            "type": "cheermote",
+            "text": "Cheer100",
+            "cheermote": {
+              "prefix": "cheer",
+              "bits": 100,
+              "tier": 100
+            },
+            "emote": null
+          },
+          {
+            "type": "text",
+            "text": " vamos",
+            "cheermote": null,
+            "emote": null
+          }
+        ]
+      }
+    }
+  },
+  "customPowerUp": {
+    "type": "channel.bits.use",
+    "event": {
+      "user_id": "2001",
+      "user_login": "ana_demo",
+      "user_name": "Ana_Demo",
+      "broadcaster_user_id": "1001",
+      "broadcaster_user_login": "canal_demo",
+      "broadcaster_user_name": "Canal_Demo",
+      "bits": 50,
+      "type": "custom_power_up",
+      "power_up": null,
+      "custom_power_up": {
+        "title": "Cambiar la música",
+        "reward_id": "poder-1"
+      },
+      "message": {
+        "text": "",
+        "fragments": []
+      }
+    }
+  },
+  "follow": {
+    "type": "channel.follow",
+    "event": {
+      "user_id": "2001",
+      "user_login": "ana_demo",
+      "user_name": "Ana_Demo",
+      "broadcaster_user_id": "1001",
+      "broadcaster_user_login": "canal_demo",
+      "broadcaster_user_name": "Canal_Demo",
+      "followed_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  "customReward": {
+    "type": "channel.channel_points_custom_reward_redemption.add",
+    "event": {
+      "id": "canje-1",
+      "broadcaster_user_id": "1001",
+      "broadcaster_user_login": "canal_demo",
+      "broadcaster_user_name": "Canal_Demo",
+      "user_id": "2001",
+      "user_login": "ana_demo",
+      "user_name": "Ana_Demo",
+      "user_input": "agua",
+      "status": "unfulfilled",
+      "reward": {
+        "id": "recompensa-1",
+        "title": "Hidratate",
+        "cost": 500,
+        "prompt": ""
+      },
+      "redeemed_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  "highlight": {
+    "type": "channel.channel_points_automatic_reward_redemption.add",
+    "event": {
+      "broadcaster_user_id": "1001",
+      "broadcaster_user_login": "canal_demo",
+      "broadcaster_user_name": "Canal_Demo",
+      "user_id": "2001",
+      "user_login": "ana_demo",
+      "user_name": "Ana_Demo",
+      "id": "canje-2",
+      "reward": {
+        "type": "send_highlighted_message",
+        "channel_points": 100,
+        "emote": null
+      },
+      "message": {
+        "text": "miren VoHiYo",
+        "fragments": [
+          {
+            "type": "text",
+            "text": "miren ",
+            "emote": null
+          },
+          {
+            "type": "emote",
+            "text": "VoHiYo",
+            "emote": {
+              "id": "81274"
+            }
+          }
+        ]
+      },
+      "redeemed_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  "emoteUnlock": {
+    "type": "channel.channel_points_automatic_reward_redemption.add",
+    "event": {
+      "broadcaster_user_id": "1001",
+      "broadcaster_user_login": "canal_demo",
+      "broadcaster_user_name": "Canal_Demo",
+      "user_id": "2001",
+      "user_login": "ana_demo",
+      "user_name": "Ana_Demo",
+      "id": "canje-2",
+      "reward": {
+        "type": "random_sub_emote_unlock",
+        "channel_points": 200,
+        "emote": null
+      },
+      "message": null,
+      "redeemed_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  "messageDelete": {
+    "type": "channel.chat.message_delete",
+    "event": {
+      "broadcaster_user_id": "1001",
+      "broadcaster_user_login": "canal_demo",
+      "broadcaster_user_name": "Canal_Demo",
+      "target_user_id": "2002",
+      "target_user_login": "beto_demo",
+      "target_user_name": "Beto_Demo",
+      "message_id": "chat-2"
+    }
+  },
+  "clearUser": {
+    "type": "channel.chat.clear_user_messages",
+    "event": {
+      "broadcaster_user_id": "1001",
+      "broadcaster_user_login": "canal_demo",
+      "broadcaster_user_name": "Canal_Demo",
+      "target_user_id": "2002",
+      "target_user_login": "beto_demo",
+      "target_user_name": "Beto_Demo"
+    }
+  },
+  "clear": {
+    "type": "channel.chat.clear",
+    "event": {
+      "broadcaster_user_id": "1001",
+      "broadcaster_user_login": "canal_demo",
+      "broadcaster_user_name": "Canal_Demo"
+    }
+  }
+}
