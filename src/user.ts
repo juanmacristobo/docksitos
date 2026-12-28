@@ -1,8 +1,10 @@
 import { DurableObject } from 'cloudflare:workers';
-import { decrypt, encrypt, renewTokens, sha256, type Profile, type Tokens } from './oauth.ts';
+import { decrypt, encrypt, isTokenValid, renewTokens, sha256, type Profile, type Tokens } from './oauth.ts';
 
 export const SESSION_SECONDS = 30 * 24 * 60 * 60;
 const RENEW_MARGIN_MS = 5 * 60 * 1000;
+// Twitch exige validar cada hora: https://dev.twitch.tv/docs/authentication/validate-tokens/
+const VALIDATE_EVERY_MS = 60 * 60 * 1000;
 
 /** Un objeto por usuario, nombrado por su id de Twitch. Sin 'tokens' guardados, hay que reconectar. */
 export class User extends DurableObject<Env> {
@@ -19,6 +21,7 @@ export class User extends DurableObject<Env> {
 
     kv.put('profile', profile);
     kv.put('tokens', sealed);
+    kv.put('validatedAt', Date.now());
     for (const [key, expiresAt] of [...kv.list<number>({ prefix: 'session:' })]) {
       if (expiresAt <= Date.now()) kv.delete(key);
     }
@@ -38,17 +41,47 @@ export class User extends DurableObject<Env> {
     this.ctx.storage.kv.delete(`session:${await sha256(secret)}`);
   }
 
-  /** Token vigente, o null si hay que reconectar. Las llamadas simultáneas comparten una sola renovación. */
-  accessToken(): Promise<string | null> {
-    return (this.#pending ??= this.#freshToken().finally(() => { this.#pending = undefined; }));
+  /** Secreto de las URLs de los docks. Se guarda cifrado, no como hash, para poder volver a mostrarlo. */
+  async dockSecret(): Promise<string> {
+    const { kv } = this.ctx.storage;
+    if (!kv.get('dock')) {
+      const sealed = await encrypt(this.env.TOKEN_KEY, crypto.randomUUID());
+      // Si dos pestañas lo piden a la vez, vale el primero.
+      if (!kv.get('dock')) kv.put('dock', sealed);
+    }
+    return decrypt(this.env.TOKEN_KEY, kv.get<Uint8Array>('dock')!);
   }
 
-  async #freshToken(): Promise<string | null> {
+  async renewDockSecret(): Promise<string> {
+    this.ctx.storage.kv.put('dock', await encrypt(this.env.TOKEN_KEY, crypto.randomUUID()));
+    return this.dockSecret();
+  }
+
+  async dockOwner(secret: string): Promise<Profile | null> {
+    const { kv } = this.ctx.storage;
+    const sealed = kv.get<Uint8Array>('dock');
+    if (!sealed) return null;
+    const matches = (await sha256(secret)) === (await sha256(await decrypt(this.env.TOKEN_KEY, sealed)));
+    return matches ? kv.get<Profile>('profile') ?? null : null;
+  }
+
+  /**
+   * Token vigente, o null si hay que reconectar. Las llamadas simultáneas comparten una sola renovación.
+   * `rejected` es un token al que Twitch respondió 401: si sigue siendo el guardado, se renueva.
+   */
+  async accessToken(rejected?: string): Promise<string | null> {
+    // Una comprobación en curso no sabe de ese rechazo y podría devolver el mismo token.
+    while (rejected && this.#pending) await this.#pending.catch(() => {});
+    return (this.#pending ??= this.#freshToken(rejected).finally(() => { this.#pending = undefined; }));
+  }
+
+  async #freshToken(rejected?: string): Promise<string | null> {
     const { kv } = this.ctx.storage;
     const sealed = kv.get<Uint8Array>('tokens');
     if (!sealed) return null;
     const tokens: Tokens = JSON.parse(await decrypt(this.env.TOKEN_KEY, sealed));
-    if (tokens.expiresAt - Date.now() > RENEW_MARGIN_MS) return tokens.access;
+    const usable = tokens.access !== rejected && tokens.expiresAt - Date.now() > RENEW_MARGIN_MS;
+    if (usable && (await this.#isStillValid(tokens.access))) return tokens.access;
 
     const renewed = await renewTokens(this.env, tokens.refresh);
     if (!renewed) {
@@ -56,6 +89,21 @@ export class User extends DurableObject<Env> {
       return null;
     }
     kv.put('tokens', await encrypt(this.env.TOKEN_KEY, JSON.stringify(renewed)));
+    kv.put('validatedAt', Date.now());
     return renewed.access;
+  }
+
+  async #isStillValid(access: string): Promise<boolean> {
+    const { kv } = this.ctx.storage;
+    if (Date.now() - (kv.get<number>('validatedAt') ?? 0) < VALIDATE_EVERY_MS) return true;
+    try {
+      const valid = await isTokenValid(access);
+      if (valid) kv.put('validatedAt', Date.now());
+      return valid;
+    } catch (error) {
+      // Un fallo pasajero no desconecta: se vuelve a validar en la próxima llamada.
+      console.error('No se pudo validar el token:', (error as Error).message);
+      return true;
+    }
   }
 }

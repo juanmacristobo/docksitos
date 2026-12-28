@@ -157,7 +157,7 @@ export function fromKick(type, body) {
 - Verificar la firma de cada webhook de Kick y descartar los repetidos.
 - Cifrar los tokens guardados y pedir solo los permisos que se usan.
 - Comprobar en el servidor que quien modera es el dueño del canal.
-- Tratar la URL del dock como una contraseña: la clave va después del `#` para que no quede en registros, y se canjea por una cookie HttpOnly.
+- Tratar la URL del dock como una contraseña: la clave va después del `#` para que no quede en registros, y viaja en la cabecera `Authorization`, nunca en la dirección de una petición.
 - Pasar tests y tipos antes de cada commit.
 
 **Preguntar antes**

@@ -1,6 +1,5 @@
 type EulerEnv = { EULER_API_KEY: string; EULER_ACCOUNT_ID: string };
 
-// shortcut: sin login, cualquiera que llegue a esta ruta gasta la cuota de Euler; T4 debe exigir sesión antes de desplegar.
 export async function createTikTokToken(env: EulerEnv, input: string): Promise<Response> {
   const user = input.trim().replace(/^@/, '').toLowerCase();
   if (!/^[a-z0-9_.]{2,24}$/.test(user)) {

@@ -9,6 +9,9 @@
   a, button { display: inline-block; padding: .6rem 1.2rem; border: 0; border-radius: 6px; background: #772ce8; color: #fff; font: inherit; text-decoration: none; cursor: pointer; }
   button { background: #333; }
   :focus-visible { outline: 3px solid #bf94ff; outline-offset: 2px; }
+  label { display: block; margin-top: 1rem; }
+  .url { display: flex; gap: .5rem; }
+  input { flex: 1; min-width: 0; padding: .6rem; border: 1px solid #888; border-radius: 6px; background: #1c1c1c; color: #eee; font: inherit; }
   [hidden] { display: none; }
 </style>
 <main>
@@ -16,6 +19,26 @@
   <p>Docks livianos de chat y actividad para OBS.</p>
   <p id="status" role="status">Cargando…</p>
   <a id="login" href="/auth/twitch" hidden>Entrar con Twitch</a>
+  <section id="docks" aria-labelledby="docks-title" hidden>
+    <h2 id="docks-title">Tus docks</h2>
+    <p>En OBS, abre Docks → Docks de navegador personalizados y pega cada URL.</p>
+    <p><strong>Son privadas como una contraseña:</strong> quien tenga una puede ver tu chat y tu actividad. No las muestres en tu transmisión.</p>
+    <label for="chat-url">URL del Dock Chat</label>
+    <div class="url">
+      <input id="chat-url" type="password" readonly autocomplete="off">
+      <button type="button" data-copy="chat-url" aria-label="Copiar URL del Dock Chat">Copiar</button>
+    </div>
+    <label for="activity-url">URL del Dock Actividad</label>
+    <div class="url">
+      <input id="activity-url" type="password" readonly autocomplete="off">
+      <button type="button" data-copy="activity-url" aria-label="Copiar URL del Dock Actividad">Copiar</button>
+    </div>
+    <p>
+      <button id="reveal" type="button">Mostrar URLs</button>
+      <button id="regenerate" type="button">Regenerar URLs</button>
+    </p>
+    <p id="docks-status" role="status"></p>
+  </section>
   <button id="logout" type="button" hidden>Salir</button>
 </main>
 <script type="module" src="setup.js"></script>

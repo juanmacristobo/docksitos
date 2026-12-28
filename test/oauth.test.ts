@@ -1,45 +1,9 @@
 import assert from 'node:assert/strict';
-import { registerHooks } from 'node:module';
 import { afterEach, mock, test } from 'node:test';
 import { authorizeUrl, decrypt, encrypt, isAllowed, isValidState, renewTokens } from '../src/oauth.ts';
-
-// Node no tiene 'cloudflare:workers': basta una clase base mínima para probar el objeto y las rutas reales.
-const STUB = 'data:text/javascript,export class DurableObject { constructor(ctx, env) { this.ctx = ctx; this.env = env; } }';
-registerHooks({
-  resolve: (specifier, context, next) =>
-    specifier === 'cloudflare:workers' ? { url: STUB, shortCircuit: true } : next(specifier, context),
-});
-const { default: worker, User } = await import('../src/index.ts');
-
-const ORIGIN = 'http://localhost:8787';
-const KEY = Buffer.alloc(32, 7).toString('base64');
-const secrets = { TWITCH_CLIENT_ID: 'id-app', TWITCH_CLIENT_SECRET: 'secreto-app', TOKEN_KEY: KEY };
-const profile = { id: '42', login: 'ana', name: 'Ana' };
+import { createApp, createUser, dump, KEY, mockFetch, ORIGIN, profile, secrets } from './helpers.ts';
 
 afterEach(() => mock.restoreAll());
-
-function createUser() {
-  const data = new Map<string, any>();
-  const kv = {
-    get: (key: string) => data.get(key),
-    put: (key: string, value: unknown) => data.set(key, value),
-    delete: (key: string) => data.delete(key),
-    list: ({ prefix }: { prefix: string }) => [...data].filter(([key]) => key.startsWith(prefix)),
-  };
-  return { data, user: new User({ storage: { kv } } as any, secrets as any) };
-}
-
-function createApp(allowed: string) {
-  const objects = new Map<string, ReturnType<typeof createUser>>();
-  const getByName = (id: string) => {
-    if (!objects.has(id)) objects.set(id, createUser());
-    return objects.get(id)!.user;
-  };
-  const env = { ...secrets, ALLOWED_TWITCH_LOGINS: allowed, USERS: { getByName } } as any;
-  const call = (path: string, init: RequestInit = {}, origin = ORIGIN): Promise<Response> =>
-    (worker as any).fetch(new Request(origin + path, init), env);
-  return { objects, env, call };
-}
 
 /** Twitch de mentira: responde según la ruta y anota las llamadas. */
 function mockTwitch(token: () => Response | Promise<Response> = () => Response.json({ access_token: 'acceso', refresh_token: 'renueva', expires_in: 14400 })) {
@@ -130,7 +94,7 @@ test('una cuenta permitida entra, se ve en /api/me y puede salir', async () => {
 
   const cookie = session.split(';')[0];
   const secret = cookie.split('.')[1];
-  const stored = [...objects.get('42')!.data].map(([key, value]) => key + (ArrayBuffer.isView(value) ? Buffer.from(value as Uint8Array) : JSON.stringify(value))).join();
+  const stored = dump(objects.get('42')!.data);
   for (const hidden of [secret, 'acceso', 'renueva']) assert.ok(!stored.includes(hidden));
 
   const headers = { cookie };
@@ -227,4 +191,66 @@ test('volver a entrar durante una renovación conserva los tokens nuevos', async
 test('un client_id mal puesto no se confunde con un refresh token rechazado', async () => {
   mockTwitch(() => Response.json({ message: 'invalid client' }, { status: 400 }));
   await assert.rejects(renewTokens(secrets, 'r1'), /400/);
+});
+
+test('valida el token cada hora: si sigue bien no lo renueva, y si Twitch está caído no desconecta', async () => {
+  mock.method(console, 'error', () => {});
+  let status = 200;
+  const twitch = mockFetch((url, init) => {
+    assert.equal(url, 'https://id.twitch.tv/oauth2/validate');
+    assert.deepEqual(init.headers, { authorization: 'OAuth viejo' });
+    if (status === 0) throw new TypeError('sin red');
+    return new Response('{}', { status });
+  });
+  const { user, data } = createUser();
+  await user.login(profile, { access: 'viejo', refresh: 'r1', expiresAt: Date.now() + 1e8 });
+  const hourPasses = () => data.set('validatedAt', Date.now() - 3600_001);
+
+  for (status of [503, 0]) {
+    hourPasses();
+    assert.equal(await user.accessToken(), 'viejo');
+  }
+  // Tras un fallo pasajero vuelve a probar en la llamada siguiente; tras un éxito espera otra hora.
+  status = 200;
+  assert.deepEqual(await Promise.all([user.accessToken(), user.accessToken()]), ['viejo', 'viejo']);
+  assert.equal(await user.accessToken(), 'viejo');
+  assert.equal(twitch.mock.callCount(), 3);
+
+  // Las cuentas guardadas antes de esta versión no tienen fecha de validación.
+  data.delete('validatedAt');
+  await user.accessToken();
+  assert.equal(twitch.mock.callCount(), 4);
+});
+
+test('si la validación dice que el token no vale, lo renueva; si tampoco se puede, hay que reconectar', async () => {
+  let token = () => Response.json({ access_token: 'nuevo', refresh_token: 'r2', expires_in: 14400 });
+  mockFetch((url) => (url.endsWith('/validate') ? new Response('{}', { status: 401 }) : token()));
+  const { user, data } = createUser();
+  const secret = await user.login(profile, { access: 'viejo', refresh: 'r1', expiresAt: Date.now() + 1e8 });
+  data.set('validatedAt', 0);
+  assert.equal(await user.accessToken(), 'nuevo');
+
+  token = () => Response.json({ message: 'Invalid refresh token' }, { status: 400 });
+  data.set('validatedAt', 0);
+  assert.equal(await user.accessToken(), null);
+  assert.equal((await user.me(secret))?.reconnect, true);
+});
+
+test('un token rechazado se renueva una sola vez, aunque haya una validación en curso', async () => {
+  let renewals = 0;
+  mockFetch((url) => {
+    if (url.endsWith('/validate')) return new Response('{}');
+    renewals++;
+    return Response.json({ access_token: 'nuevo', refresh_token: 'r2', expires_in: 14400 });
+  });
+  const { user, data } = createUser();
+  await user.login(profile, { access: 'viejo', refresh: 'r1', expiresAt: Date.now() + 1e8 });
+  data.set('validatedAt', 0);
+  const [checked, ...renewed] = await Promise.all([
+    user.accessToken(), user.accessToken('viejo'), user.accessToken('viejo'),
+  ]);
+  assert.equal(checked, 'viejo');
+  assert.deepEqual(renewed, ['nuevo', 'nuevo']);
+  assert.equal(await user.accessToken('viejo'), 'nuevo');
+  assert.equal(renewals, 1);
 });

@@ -75,6 +75,13 @@ export async function renewTokens(env: TwitchEnv, refresh: string): Promise<Toke
   throw new Error(`Twitch no renovó el token (${response.status})`);
 }
 
+/** Solo un 401 dice que el token ya no vale; cualquier otro fallo es pasajero y lanza error. */
+export async function isTokenValid(access: string): Promise<boolean> {
+  const response = await fetch('https://id.twitch.tv/oauth2/validate', { headers: { authorization: `OAuth ${access}` } });
+  if (!response.ok && response.status !== 401) throw new Error(`Twitch no validó el token (${response.status})`);
+  return response.ok;
+}
+
 export async function fetchProfile(env: TwitchEnv, access: string): Promise<Profile> {
   const response = await fetch('https://api.twitch.tv/helix/users', {
     headers: { authorization: `Bearer ${access}`, 'client-id': env.TWITCH_CLIENT_ID },

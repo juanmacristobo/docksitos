@@ -11,16 +11,37 @@ function cookie(url: URL, name: string, value: string, maxAge: number): string {
   return `${name}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; SameSite=Lax${secure}`;
 }
 
-function readSession(request: Request): { id: string; secret: string } | null {
-  const [, id, secret] = readCookie(request, 'session')?.match(/^(\d{1,20})\.([0-9a-f-]{36})$/) ?? [];
+const NO_STORE = { 'cache-control': 'no-store' };
+const unauthorized = () => Response.json({ error: 'No has entrado' }, { status: 401, headers: NO_STORE });
+
+/** Sesiones y docks usan el mismo formato: `<id de Twitch>.<secreto>`. */
+function parseKey(text: string | undefined): { id: string; secret: string } | null {
+  const [, id, secret] = text?.match(/^(\d{1,20})\.([0-9a-f-]{36})$/) ?? [];
   return id ? { id, secret } : null;
 }
 
+const readSession = (request: Request) => parseKey(readCookie(request, 'session'));
+
+// Quitar a alguien de la lista también corta sus sesiones abiertas y sus docks.
 async function getUser(request: Request, env: Env) {
   const session = readSession(request);
   const user = session && (await env.USERS.getByName(session.id).me(session.secret));
-  // Quitar a alguien de la lista también corta sus sesiones abiertas.
   return user && isAllowed(env.ALLOWED_TWITCH_LOGINS, user.login) ? user : null;
+}
+
+/** Acepta la clave de un dock o la sesión. Si llega una clave, solo cuenta ella: una URL regenerada no debe revivir por la cookie. */
+async function getDockUser(request: Request, env: Env) {
+  const authorization = request.headers.get('authorization');
+  if (authorization === null) return getUser(request, env);
+  const key = parseKey(authorization.replace(/^Bearer /i, ''));
+  const user = key && (await env.USERS.getByName(key.id).dockOwner(key.secret));
+  return user && isAllowed(env.ALLOWED_TWITCH_LOGINS, user.login) ? user : null;
+}
+
+/** Rechaza las peticiones que lanza otra web con la cookie del usuario. */
+function rejectForeignOrigin(request: Request, url: URL): Response | null {
+  if (request.headers.get('origin') === url.origin) return null;
+  return Response.json({ error: 'Origen no permitido' }, { status: 403 });
 }
 
 function startLogin(url: URL, env: Env): Response {
@@ -77,19 +98,33 @@ async function finishLogin(request: Request, url: URL, env: Env): Promise<Respon
 }
 
 async function logout(request: Request, url: URL, env: Env): Promise<Response> {
-  if (request.headers.get('origin') !== url.origin) {
-    return Response.json({ error: 'Origen no permitido' }, { status: 403 });
-  }
+  const rejection = rejectForeignOrigin(request, url);
+  if (rejection) return rejection;
   const session = readSession(request);
   if (session) await env.USERS.getByName(session.id).logout(session.secret);
   return new Response(null, { status: 204, headers: { 'set-cookie': cookie(url, 'session', '', 0) } });
 }
 
 async function me(request: Request, env: Env): Promise<Response> {
-  const headers = { 'cache-control': 'no-store' };
   const user = await getUser(request, env);
-  if (!user) return Response.json({ error: 'No has entrado' }, { status: 401, headers });
-  return Response.json({ login: user.login, name: user.name, reconnect: user.reconnect }, { headers });
+  if (!user) return unauthorized();
+  return Response.json({ login: user.login, name: user.name, reconnect: user.reconnect }, { headers: NO_STORE });
+}
+
+async function dockKey(request: Request, url: URL, env: Env): Promise<Response> {
+  const renew = request.method === 'POST';
+  const rejection = renew ? rejectForeignOrigin(request, url) : null;
+  if (rejection) return rejection;
+  const user = await getUser(request, env);
+  if (!user) return unauthorized();
+  const account = env.USERS.getByName(user.id);
+  const secret = await (renew ? account.renewDockSecret() : account.dockSecret());
+  return Response.json({ key: `${user.id}.${secret}` }, { headers: NO_STORE });
+}
+
+async function forDocks(request: Request, env: Env, reply: (userId: string) => Promise<Response>): Promise<Response> {
+  const user = await getDockUser(request, env);
+  return user ? reply(user.id) : unauthorized();
 }
 
 export default {
@@ -100,7 +135,10 @@ export default {
       case 'GET /auth/twitch/callback': return finishLogin(request, url, env);
       case 'POST /auth/logout': return logout(request, url, env);
       case 'GET /api/me': return me(request, env);
-      case 'POST /api/tiktok/token': return createTikTokToken(env, url.searchParams.get('user') ?? '');
+      case 'GET /api/dock-key':
+      case 'POST /api/dock-key': return dockKey(request, url, env);
+      case 'POST /api/tiktok/token':
+        return forDocks(request, env, () => createTikTokToken(env, url.searchParams.get('user') ?? ''));
     }
     return Response.json({ error: 'No encontrado' }, { status: 404 });
   },

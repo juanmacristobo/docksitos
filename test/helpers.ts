@@ -1,0 +1,55 @@
+import { registerHooks } from 'node:module';
+import { mock } from 'node:test';
+
+// Node no tiene 'cloudflare:workers': basta una clase base mínima para probar el objeto y las rutas reales.
+const STUB = 'data:text/javascript,export class DurableObject { constructor(ctx, env) { this.ctx = ctx; this.env = env; } }';
+registerHooks({
+  resolve: (specifier, context, next) =>
+    specifier === 'cloudflare:workers' ? { url: STUB, shortCircuit: true } : next(specifier, context),
+});
+const { default: worker, User } = await import('../src/index.ts');
+
+export const ORIGIN = 'http://localhost:8787';
+export const KEY = Buffer.alloc(32, 7).toString('base64');
+export const secrets = { TWITCH_CLIENT_ID: 'id-app', TWITCH_CLIENT_SECRET: 'secreto-app', TOKEN_KEY: KEY };
+export const profile = { id: '42', login: 'ana', name: 'Ana' };
+
+export function createUser() {
+  const data = new Map<string, any>();
+  const kv = {
+    get: (key: string) => data.get(key),
+    put: (key: string, value: unknown) => data.set(key, value),
+    delete: (key: string) => data.delete(key),
+    list: ({ prefix }: { prefix: string }) => [...data].filter(([key]) => key.startsWith(prefix)),
+  };
+  return { data, user: new User({ storage: { kv } } as any, secrets as any) };
+}
+
+export function createApp(allowed: string) {
+  const objects = new Map<string, ReturnType<typeof createUser>>();
+  const getByName = (id: string) => {
+    if (!objects.has(id)) objects.set(id, createUser());
+    return objects.get(id)!.user;
+  };
+  const env = { ...secrets, ALLOWED_TWITCH_LOGINS: allowed, USERS: { getByName } } as any;
+  const call = (path: string, init: RequestInit = {}, origin = ORIGIN): Promise<Response> =>
+    (worker as any).fetch(new Request(origin + path, init), env);
+  return { objects, env, call };
+}
+
+/** Una app con Ana dentro: `cookie` es su sesión y `key` la clave de sus docks. */
+export async function createSession() {
+  const app = createApp('ana');
+  const tokens = { access: 'viejo', refresh: 'r1', expiresAt: Date.now() + 1e7 };
+  const cookie = `session=42.${await app.env.USERS.getByName('42').login(profile, tokens)}`;
+  const { key } = (await (await app.call('/api/dock-key', { headers: { cookie } })).json()) as { key: string };
+  return { ...app, cookie, key, data: app.objects.get('42')!.data };
+}
+
+/** Lo guardado por un usuario, como texto, para buscar secretos sin cifrar. */
+export const dump = (data: Map<string, any>) =>
+  [...data].map(([key, value]) => key + (ArrayBuffer.isView(value) ? Buffer.from(value as Uint8Array) : JSON.stringify(value))).join();
+
+/** Reemplaza `fetch` por una función que recibe la URL y las opciones. */
+export const mockFetch = (reply: (url: string, init: RequestInit) => Response | Promise<Response>) =>
+  mock.method(globalThis, 'fetch', async (url: string, init: RequestInit = {}) => reply(url, init));
