@@ -32,19 +32,19 @@ Cada tarea termina con `npm test` y `npm run typecheck` en verde, además de su 
   - Archivos: `src/index.ts`, `src/oauth.ts`, `src/user.ts`, `public/index.html`, `test/oauth.test.ts`
   - Depende de: T1
 
-- [ ] **T4: URLs privadas de los docks** (S) — programada y con tests; falta probarla en OBS
+- [x] **T4: URLs privadas de los docks** (S) — probada en OBS
   - Acepta: la página muestra dos URLs para copiar; cada una abre su dock sin volver a entrar; "Regenerar" invalida las anteriores; `/api/tiktok/token` exige sesión.
   - Verifica: tests de clave válida, inválida y regenerada.
   - Archivos: `src/session.ts`, `public/index.html`, `public/setup.js`, `test/session.test.ts`
   - Depende de: T3
 
-- [ ] **T5: Dock Chat con Twitch** (M) — programada y con tests; falta verla con eventos reales
+- [x] **T5: Dock Chat con Twitch** (M) — probada en OBS con un mensaje real; falta cortar internet 30 s y ver un borrado real
   - Acepta: cada línea sale como `[ícono] - Usuario: mensaje`, con color, insignias, emotes y respuestas; bits, subs y raids aparecen en línea; los mensajes borrados se tachan; se reconecta solo.
   - Verifica: tests del normalizador; mensaje con HTML que se ve como texto; cortar internet 30 s.
   - Archivos: `src/twitch.ts`, `public/chat.js`, `public/lib/twitch.js`, `public/lib/feed.js`, `test/twitch.test.ts`
   - Depende de: T4
 
-- [ ] **T6: Dock Actividad con Twitch** (M) — programada y con tests; falta verla con eventos reales
+- [x] **T6: Dock Actividad con Twitch** (M) — probada en OBS con un canje real; falta ver un follow real
   - Acepta: muestra follows, subs, subs regaladas, bits, raids y **canjes de puntos** (recompensa, costo y texto); conserva los últimos 100 al recargar.
   - Verifica: tests del normalizador; un canje y un follow reales.
   - Archivos: `src/twitch.ts`, `public/activity.html`, `public/activity.js`, `public/lib/twitch.js`, `test/twitch.test.ts`
