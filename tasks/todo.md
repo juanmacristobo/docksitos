@@ -26,7 +26,7 @@ Cada tarea termina con `npm test` y `npm run typecheck` en verde, además de su 
 
 ## Fase 1 — Twitch
 
-- [ ] **T3: Entrar con Twitch** (M) — programada y con tests; falta un login real
+- [x] **T3: Entrar con Twitch** (M) — login real comprobado en local; la renovación del acceso contra Twitch real se confirma en T5
   - Acepta: una cuenta permitida entra y queda conectada; una no permitida ve un aviso; los tokens se guardan cifrados y se renuevan solos.
   - Verifica: tests de cifrado, lista permitida y `state` de OAuth; login real.
   - Archivos: `src/index.ts`, `src/oauth.ts`, `src/user.ts`, `public/index.html`, `test/oauth.test.ts`

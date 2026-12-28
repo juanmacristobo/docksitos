@@ -2,7 +2,7 @@
 
 Spec de origen: [SPEC.md](../SPEC.md) · Tareas: [todo.md](todo.md)
 
-Estado: **T1 y T2 terminadas**; en pausa. Adelantado: login de Twitch (T3, sin login real) y conversión de eventos de Twitch y Kick
+Estado: **T1, T2 y T3 terminadas**. Adelantado: conversión de eventos de Twitch y Kick. Sigue: T4 a T6
 
 ## Resumen
 
