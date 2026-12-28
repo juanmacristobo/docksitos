@@ -16,6 +16,18 @@ function toParts({ comment, emotes }) {
   return parts;
 }
 
+const FAN_CLUB = 10;
+
+/** El corazón del club de fans. TikTok lo manda gris cuando la membresía se venció, y no lo manda a quien no es miembro. @param {any[] | undefined} badges */
+function clubBadge(badges) {
+  const badge = badges?.find((one) => one?.badgeScene === FAN_CLUB);
+  const image = badge?.combine?.icon?.url?.[0];
+  if (!image) return undefined;
+  const status = image.includes('_grey_') ? 'Miembro vencido' : 'Miembro del club';
+  const level = badge.logExtra?.level;
+  return [{ id: 'club', label: level ? `${status}, nivel ${level}` : status, image }];
+}
+
 /**
  * @param {string} type Tipo de mensaje Webcast.
  * @param {any} data
@@ -45,7 +57,7 @@ export function fromTikTok(type, data, at = Date.now()) {
   const user = data.user?.nickname || data.user?.uniqueId;
   if (!user) return null;
   /** @type {Omit<import('./types').FeedEvent, 'kind'>} */
-  const common = { id, platform: 'tiktok', user, userId: data.user.userId, at };
+  const common = { id, platform: 'tiktok', user, userId: data.user.userId, at, badges: clubBadge(data.user.badges) };
 
   switch (type) {
     case 'WebcastChatMessage': {

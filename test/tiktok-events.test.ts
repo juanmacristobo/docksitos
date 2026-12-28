@@ -26,6 +26,18 @@ test('mensaje con el emote en su lugar', () => {
   ]);
 });
 
+test('muestra si es miembro del club, si se le venció o si no lo es', () => {
+  const badgesFor = (icon: string, badgeScene = 10) => {
+    const badge = { badgeScene, logExtra: { level: '5' }, combine: { icon: { url: [icon] } } };
+    return convert({ ...chat, data: { ...chat.data, user: { ...chat.data.user, badges: [{ badgeScene: 8 }, badge] } } }).badges;
+  };
+  const active = 'https://example.com/fans_badge_icon_lv1_v2.png~x.image';
+  const expired = 'https://example.com/fans_badge_icon_lv1_grey_v2.png~x.image';
+  assert.deepEqual(badgesFor(active), [{ id: 'club', label: 'Miembro del club, nivel 5', image: active }]);
+  assert.deepEqual(badgesFor(expired), [{ id: 'club', label: 'Miembro vencido, nivel 5', image: expired }]);
+  assert.equal(badgesFor(active, 1), undefined);
+});
+
 test('follow y compartido', () => {
   assert.deepEqual(convert(follow), { ...ana, id: '9001', kind: 'follow' });
   assert.deepEqual(convert(share), { ...ana, id: '9001', kind: 'share' });
@@ -49,5 +61,8 @@ test('lo que no encaja o llega incompleto da null', () => {
     assert.equal(fromTikTok(type, undefined), null);
     assert.equal(fromTikTok(type, {}), null, type);
     for (const key of Object.keys(data)) assert.doesNotThrow(() => fromTikTok(type, { ...data, [key]: null }), `${type} sin ${key}`);
+  }
+  for (const badges of [null, [null], [{ badgeScene: 10 }]]) {
+    assert.doesNotThrow(() => fromTikTok(chat.type, { ...chat.data, user: { ...chat.data.user, badges } }));
   }
 });

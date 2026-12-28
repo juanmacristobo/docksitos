@@ -114,10 +114,12 @@ function renderPart({ text, image }) {
  */
 function renderBadge({ id, label, image }, known) {
   const found = isHttps(image) ? { label, image } : known[id];
-  if (isHttps(found?.image)) return picture(found.image, found.label, 'badge');
   const hidden = element('span', 'sr-only', label);
   hidden.dataset.badge = id;
-  return hidden;
+  if (!isHttps(found?.image)) return hidden;
+  const badge = picture(found.image, found.label, 'badge');
+  badge.onerror = () => badge.replaceWith(hidden);
+  return badge;
 }
 
 /** `[ícono] - Usuario: acción — texto` @param {FeedEvent} event @param {Badges} known @param {boolean} withTime */

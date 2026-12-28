@@ -56,7 +56,7 @@ Cada tarea termina con `npm test` y `npm run typecheck` en verde, además de su 
 
 ## Fase 2 — TikTok
 
-- [ ] **T7: TikTok en el Dock Chat** (M) — programada y probada con un vivo público; falta un vivo propio con un cofre real
+- [ ] **T7: TikTok en el Dock Chat** (M) — probada en un vivo propio; falta un cofre real
   - Acepta: mensajes, regalos con monedas, compartidos, follows y cofres con autor, monedas y personas; una racha ×50 ocupa una línea; un cofre se muestra una sola vez (por `envelopeId`) y se ignoran los avisos de cofre retirado (`display: 2`, sin monedas); si no estás en vivo, no reintenta solo (cada intento gasta 1 de la cuota): se conecta con un botón chico en el dock.
   - Verifica: tests con los eventos de T2; un vivo propio con un cofre real.
   - Archivos: `public/lib/tiktok.js`, `public/chat.js`, `src/tiktok.ts`, `public/index.html`, `test/tiktok.test.ts`
