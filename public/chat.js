@@ -2,8 +2,10 @@
 import { connectTikTok } from './lib/euler.js';
 import { connectTwitch } from './lib/eventsub.js';
 import { createFeed } from './lib/feed.js';
+import { connectKick } from './lib/kick-socket.js';
+import { createStatus } from './lib/status.js';
 
-const statusLine = /** @type {HTMLElement} */ (document.querySelector('#status'));
+const showStatus = createStatus(/** @type {HTMLElement} */ (document.querySelector('#status')));
 const tiktokButton = /** @type {HTMLButtonElement} */ (document.querySelector('#tiktok'));
 const list = /** @type {HTMLElement} */ (document.querySelector('#feed'));
 const key = location.hash.slice(1);
@@ -17,27 +19,19 @@ async function loadBadges() {
 // Cambiar solo la clave en la URL no recarga la página.
 addEventListener('hashchange', () => location.reload());
 
-/** @typedef {{ state: 'connecting' | 'live' | 'error', message: string }} Status */
-/** @type {Record<string, Status>} */
-const statuses = {};
-
-/** Una sola línea para todas las plataformas, con el peor estado. @param {string} platform @param {Status} status */
-function showStatus(platform, status) {
-  statuses[platform] = status;
-  const all = Object.values(statuses);
-  statusLine.dataset.state = ['error', 'connecting', 'live'].find((state) => all.some((one) => one.state === state));
-  statusLine.textContent = all.map(({ message }) => message).filter(Boolean).join(' ');
-}
+/** @param {import('./lib/types').FeedEvent | import('./lib/types').Removal} event */
+const onEvent = (event) => (event.kind === 'remove' ? feed.remove(event) : feed.add(event));
 
 connectTwitch({
   dock: 'chat',
   key,
-  onEvent: (event) => (event.kind === 'remove' ? feed.remove(event) : feed.add(event)),
+  onEvent,
   onStatus: (status) => showStatus('twitch', status),
 });
 if (key) {
   // Sin insignias el chat igual sirve.
   loadBadges().catch((error) => console.error('No se cargaron las insignias:', error));
+  connectKick({ dock: 'chat', key, onEvent, onStatus: (status) => showStatus('kick', status) });
   const connect = connectTikTok({
     key,
     onEvent: feed.add,

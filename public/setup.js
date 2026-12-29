@@ -9,6 +9,9 @@ const regenerate = /** @type {HTMLButtonElement} */ (document.querySelector('#re
 const tiktok = /** @type {HTMLFormElement} */ (document.querySelector('#tiktok'));
 const tiktokUser = /** @type {HTMLInputElement} */ (document.querySelector('#tiktok-user'));
 const tiktokStatus = /** @type {HTMLElement} */ (document.querySelector('#tiktok-status'));
+const kick = /** @type {HTMLElement} */ (document.querySelector('#kick'));
+const kickStatus = /** @type {HTMLElement} */ (document.querySelector('#kick-status'));
+const kickLogin = /** @type {HTMLAnchorElement} */ (document.querySelector('#kick-login'));
 const chatUrl = /** @type {HTMLInputElement} */ (document.querySelector('#chat-url'));
 const activityUrl = /** @type {HTMLInputElement} */ (document.querySelector('#activity-url'));
 
@@ -42,6 +45,11 @@ async function showAccount() {
   logout.hidden = false;
   tiktokUser.value = user.tiktok ?? '';
   tiktok.hidden = false;
+  if (user.kick) {
+    kickStatus.textContent = `Canal conectado: ${user.kick}. Vuelve a abrir los docks en OBS para aplicarlo.`;
+    kickLogin.textContent = 'Cambiar de canal';
+  }
+  kick.hidden = false;
   await loadDocks('GET').catch(() => { statusLine.textContent += '. No se pudieron cargar las URLs de tus docks: recarga la página.'; });
 }
 

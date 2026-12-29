@@ -9,7 +9,7 @@ const MAX_RETRY_MS = 30_000;
 const HEALTHY_MS = 30_000;
 const MAX_SEEN = 1000;
 
-const COPY_URL = 'Vuelve a copiar la URL de este dock desde la página de docksitos.';
+export const COPY_URL = 'Vuelve a copiar la URL de este dock desde la página de docksitos.';
 const RECONNECT = 'Vuelve a conectar Twitch en la página de docksitos y abre de nuevo este dock.';
 
 /** @type {Record<string, string>} */

@@ -132,7 +132,10 @@ function renderLine(event, known, withTime) {
 
   const name = platforms[event.platform];
   content.append(picture(`icons/${event.platform}.svg`, name, 'platform'), ' - ');
-  for (const badge of event.badges ?? []) content.append(renderBadge(badge, known), ' ');
+  for (const badge of event.badges ?? []) {
+    // Kick no manda la imagen de sus insignias, solo el nombre.
+    content.append(event.platform === 'kick' ? element('span', 'tag', badge.label) : renderBadge(badge, known), ' ');
+  }
 
   // <bdi>: un nombre en árabe o hebreo no desordena el resto de la línea.
   const user = element('bdi', 'user', event.user);

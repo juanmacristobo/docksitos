@@ -2,8 +2,10 @@
 import { connectTwitch } from './lib/eventsub.js';
 import { createFeed } from './lib/feed.js';
 import { loadHistory, saveEvent } from './lib/history.js';
+import { connectKick } from './lib/kick-socket.js';
+import { createStatus } from './lib/status.js';
 
-const statusLine = /** @type {HTMLElement} */ (document.querySelector('#status'));
+const showStatus = createStatus(/** @type {HTMLElement} */ (document.querySelector('#status')));
 const list = /** @type {HTMLElement} */ (document.querySelector('#feed'));
 const key = location.hash.slice(1);
 const feed = createFeed(list, { max: 100, newestFirst: true });
@@ -19,16 +21,12 @@ for (const event of loadHistory(key)) {
 // Cambiar solo la clave en la URL no recarga la página.
 addEventListener('hashchange', () => location.reload());
 
-connectTwitch({
-  dock: 'activity',
-  key,
-  onEvent: (event) => {
-    if (event.kind === 'remove') return;
-    feed.add(event);
-    saveEvent(key, event);
-  },
-  onStatus: ({ state, message }) => {
-    statusLine.dataset.state = state;
-    statusLine.textContent = message;
-  },
-});
+/** @param {import('./lib/types').FeedEvent | import('./lib/types').Removal} event */
+function onEvent(event) {
+  if (event.kind === 'remove') return;
+  feed.add(event);
+  saveEvent(key, event);
+}
+
+connectTwitch({ dock: 'activity', key, onEvent, onStatus: (status) => showStatus('twitch', status) });
+if (key) connectKick({ dock: 'activity', key, onEvent, onStatus: (status) => showStatus('kick', status) });

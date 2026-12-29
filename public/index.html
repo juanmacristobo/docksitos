@@ -12,7 +12,8 @@
   label { display: block; margin-top: 1rem; }
   .url { display: flex; gap: .5rem; }
   input { flex: 1; min-width: 0; padding: .6rem; border: 1px solid #888; border-radius: 6px; background: #1c1c1c; color: #eee; font: inherit; }
-  [hidden] { display: none; }
+  #logout { display: block; margin-top: 2rem; }
+  [hidden] { display: none !important; }
 </style>
 <main>
   <h1>docksitos</h1>
@@ -49,6 +50,11 @@
     <p id="tiktok-help">Tus mensajes, regalos y cofres aparecen en el Dock Chat cuando estás en vivo. No hace falta tu contraseña.</p>
     <p id="tiktok-status" role="status"></p>
   </form>
+  <section id="kick" aria-labelledby="kick-title" hidden>
+    <h2 id="kick-title">Kick</h2>
+    <p id="kick-status">Conecta tu canal para ver su chat y su actividad en los docks (opcional).</p>
+    <a id="kick-login" href="/auth/kick">Conectar Kick</a>
+  </section>
   <button id="logout" type="button" hidden>Salir</button>
 </main>
 <script type="module" src="setup.js"></script>
