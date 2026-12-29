@@ -1,5 +1,6 @@
 // API de Kick: https://docs.kick.com
 import { verifyKickSignature } from './kick-webhook.ts';
+import type { Tokens } from './oauth.ts';
 
 export type KickAccount = { id: string; name: string };
 
@@ -14,13 +15,15 @@ const EVENTS = new Map([
   ['kicks.gifted', ['chat', 'activity']],
 ]);
 
-/** Solo identifica al dueño del canal: a los eventos se suscribe la app con su propio permiso. */
+// A los eventos se suscribe la app con su propio permiso, sin events:subscribe.
+const SCOPES = ['user:read', 'chat:write', 'moderation:ban', 'moderation:chat_message:manage'];
+
 export function kickAuthorizeUrl(clientId: string, redirectUri: string, state: string, challenge: string): string {
   const query = new URLSearchParams({
     client_id: clientId,
     redirect_uri: redirectUri,
     response_type: 'code',
-    scope: 'user:read',
+    scope: SCOPES.join(' '),
     state,
     code_challenge: challenge,
     code_challenge_method: 'S256',
@@ -28,11 +31,21 @@ export function kickAuthorizeUrl(clientId: string, redirectUri: string, state: s
   return `https://id.kick.com/oauth/authorize?${query}`;
 }
 
-async function getToken(env: Env, params: Record<string, string>): Promise<string> {
+function requestToken(env: Env, params: Record<string, string>): Promise<Response> {
   const body = new URLSearchParams({ client_id: env.KICK_CLIENT_ID, client_secret: env.KICK_CLIENT_SECRET, ...params });
-  const response = await fetch('https://id.kick.com/oauth/token', { method: 'POST', body });
+  return fetch('https://id.kick.com/oauth/token', { method: 'POST', body });
+}
+
+async function readTokens(response: Response): Promise<Tokens> {
   if (!response.ok) throw new Error(`Kick no dio acceso (${response.status})`);
-  return ((await response.json()) as { access_token: string }).access_token;
+  const data = (await response.json()) as { access_token: string; refresh_token: string; expires_in: number | string };
+  return { access: data.access_token, refresh: data.refresh_token, expiresAt: Date.now() + Number(data.expires_in) * 1000 };
+}
+
+/** null si Kick ya no acepta el refresh token; cualquier otro fallo es pasajero y lanza error. */
+export async function renewKickTokens(env: Env, refresh: string): Promise<Tokens | null> {
+  const response = await requestToken(env, { grant_type: 'refresh_token', refresh_token: refresh });
+  return response.status === 400 ? null : readTokens(response);
 }
 
 let cachedToken: { value: string; expiresAt: number } | undefined;
@@ -40,27 +53,48 @@ let cachedToken: { value: string; expiresAt: number } | undefined;
 /** Acceso de la app, no del usuario. Kick lo da por 60 días. */
 async function appToken(env: Env): Promise<string> {
   if (!cachedToken || cachedToken.expiresAt <= Date.now()) {
-    cachedToken = { value: await getToken(env, { grant_type: 'client_credentials' }), expiresAt: Date.now() + 60 * 60 * 1000 };
+    const { access } = await readTokens(await requestToken(env, { grant_type: 'client_credentials' }));
+    cachedToken = { value: access, expiresAt: Date.now() + 60 * 60 * 1000 };
   }
   return cachedToken.value;
 }
 
-async function api<T>(path: string, token: string, body?: unknown): Promise<T> {
-  const response = await fetch(`https://api.kick.com/public/v1/${path}`, {
-    method: body ? 'POST' : 'GET',
+function send(path: string, token: string, body?: unknown, method = body ? 'POST' : 'GET'): Promise<Response> {
+  return fetch(`https://api.kick.com/public/v1/${path}`, {
+    method,
     headers: { authorization: `Bearer ${token}`, ...(body ? { 'content-type': 'application/json' } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
+}
+
+/** Llama a la API de Kick en nombre del dueño del canal. Devuelve null si hay que volver a conectar Kick. */
+export async function kickAsOwner(
+  env: Env, account: { kickToken(rejected?: string): Promise<string | null> }, path: string, body?: unknown, method?: string,
+): Promise<Response | null> {
+  const access = await account.kickToken();
+  if (!access) return null;
+  const response = await send(path, access, body, method);
+  if (response.status !== 401) return response;
+  const renewed = await account.kickToken(access);
+  const retry = renewed && (await send(path, renewed, body, method));
+  return retry && retry.status !== 401 ? retry : null;
+}
+
+/** Con el permiso de la app. */
+async function api<T>(path: string, token: string, body?: unknown): Promise<T> {
+  const response = await send(path, token, body);
   if (response.status === 401) cachedToken = undefined;
   if (!response.ok) throw new Error(`${path}: ${response.status} ${await response.text()}`);
   return ((await response.json()) as { data: T }).data;
 }
 
-/** El acceso del usuario se usa una vez y no se guarda. */
-export async function fetchKickAccount(env: Env, code: string, verifier: string, redirectUri: string): Promise<KickAccount> {
-  const token = await getToken(env, { grant_type: 'authorization_code', code, code_verifier: verifier, redirect_uri: redirectUri });
-  const [user] = await api<{ user_id: number; name: string }[]>('users', token);
-  return { id: String(user.user_id), name: user.name };
+export async function fetchKickAccount(
+  env: Env, code: string, verifier: string, redirectUri: string,
+): Promise<{ account: KickAccount; tokens: Tokens }> {
+  const params = { grant_type: 'authorization_code', code, code_verifier: verifier, redirect_uri: redirectUri };
+  const tokens = await readTokens(await requestToken(env, params));
+  const [user] = await api<{ user_id: number; name: string }[]>('users', tokens.access);
+  return { account: { id: String(user.user_id), name: user.name }, tokens };
 }
 
 /** Crea las suscripciones que falten: Kick las quita si los avisos fallan más de un día. */

@@ -19,7 +19,7 @@ function mockKick({ existing = [] as string[], reject = [] as string[] } = {}) {
     const { headers } = new Request(url, { headers: init.headers });
     const body = init.body instanceof URLSearchParams ? Object.fromEntries(init.body) : init.body && JSON.parse(init.body as string);
     calls.push({ url, body, auth: headers.get('authorization') });
-    if (url === 'https://id.kick.com/oauth/token') return Response.json({ access_token: `token-${body.grant_type}` });
+    if (url === 'https://id.kick.com/oauth/token') return Response.json({ access_token: `token-${body.grant_type}`, refresh_token: 'token-refresco', expires_in: 7200 });
     if (url.endsWith('/public-key')) return Response.json({ data: { public_key: publicKey } });
     if (url.endsWith('/users')) return Response.json({ data: [{ user_id: 77, name: 'AnaKick', email: 'ana@ejemplo.com' }] });
     if (url === `${SUBSCRIPTIONS}?broadcaster_user_id=77`) return Response.json({ data: existing.map((event) => ({ event })) });
@@ -47,13 +47,13 @@ async function connect({ call, cookie }: Pick<App, 'call' | 'cookie'>) {
 const subscribe = (call: App['call'], key: string) =>
   call('/api/kick/subscribe', { method: 'POST', headers: { authorization: `Bearer ${key}` } });
 
-test('conectar Kick usa PKCE, pide solo ver el usuario y no guarda correo ni accesos', async () => {
+test('conectar Kick usa PKCE, pide solo los permisos que usa, cifra el acceso y no guarda el correo', async () => {
   const calls = mockKick();
   const app = await createSession();
   const { authorize, finish } = await connect(app);
 
   assert.equal(authorize.origin + authorize.pathname, 'https://id.kick.com/oauth/authorize');
-  assert.equal(authorize.searchParams.get('scope'), 'user:read');
+  assert.equal(authorize.searchParams.get('scope'), 'user:read chat:write moderation:ban moderation:chat_message:manage');
   assert.equal(authorize.searchParams.get('redirect_uri'), `${ORIGIN}/auth/kick/callback`);
   const { code_verifier: verifier, ...sent } = calls[0].body;
   assert.equal(authorize.searchParams.get('code_challenge'), createHash('sha256').update(verifier).digest('base64url'));
@@ -65,6 +65,7 @@ test('conectar Kick usa PKCE, pide solo ver el usuario y no guarda correo ni acc
   assert.equal(finish.headers.get('location'), '/');
   const me = (await (await app.call('/api/me', { headers: { cookie: app.cookie } })).json()) as any;
   assert.equal(me.kick, 'AnaKick');
+  assert.equal(me.kickReconnect, false);
   assert.doesNotMatch(dump(app.data), /ejemplo\.com|token-/);
 });
 

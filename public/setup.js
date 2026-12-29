@@ -48,6 +48,10 @@ async function showAccount() {
   if (user.kick) {
     kickStatus.textContent = `Canal conectado: ${user.kick}. Vuelve a abrir los docks en OBS para aplicarlo.`;
     kickLogin.textContent = 'Cambiar de canal';
+    if (user.kickReconnect) {
+      kickStatus.textContent = `Canal conectado: ${user.kick}. Para escribir y moderar desde el dock, vuelve a conectarlo.`;
+      kickLogin.textContent = 'Volver a conectar Kick';
+    }
   }
   kick.hidden = false;
   await loadDocks('GET').catch(() => { statusLine.textContent += '. No se pudieron cargar las URLs de tus docks: recarga la página.'; });

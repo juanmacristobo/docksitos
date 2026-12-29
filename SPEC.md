@@ -77,7 +77,7 @@ Kick ── webhook ─→ Cloudflare Worker ── WS ───┘        │
 
 - El dock se conecta **directo** a Twitch y TikTok. Solo Kick pasa por el relay, porque Kick solo entrega eventos a una URL pública.
 - El relay "hiberna" entre mensajes, y así casi no gasta la cuota gratis.
-- Los tokens de Twitch quedan en el Worker, nunca en el dock. El de Kick se usa una vez, para saber cuál es el canal, y no se guarda.
+- Los tokens de Twitch y Kick quedan cifrados en el Worker, nunca en el dock. Para escribir o moderar hace falta la clave de la URL del dock: quien la tenga puede hacerlo en ese canal.
 
 ## Herramientas
 

@@ -11,5 +11,12 @@
 <p id="status" role="status"></p>
 <!-- Sin anuncios automáticos: un chat rápido taparía al lector de pantalla. Se puede enfocar y leer. -->
 <div class="scroller chat" role="log" aria-live="off" aria-label="Chat" tabindex="0"><ul id="feed"></ul></div>
+<p id="result" role="alert"></p>
+<form id="composer" hidden>
+  <button type="button" data-platform="twitch" aria-pressed="true" aria-label="Enviar a Twitch" title="Enviar a Twitch"><img class="platform" src="icons/twitch.svg" alt=""></button>
+  <button type="button" data-platform="kick" aria-pressed="true" aria-label="Enviar a Kick" title="Enviar a Kick" hidden><img class="platform" src="icons/kick.svg" alt=""></button>
+  <input name="text" maxlength="500" placeholder="Escribe un mensaje" aria-label="Mensaje" autocomplete="off">
+  <button type="submit" aria-label="Enviar" title="Enviar">➤</button>
+</form>
 <script type="module" src="chat.js"></script>
 </html>

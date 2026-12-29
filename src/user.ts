@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import { decrypt, encrypt, isAllowed, isTokenValid, renewTokens, sha256, type Profile, type Tokens } from './oauth.ts';
-import type { KickAccount } from './kick.ts';
+import { renewKickTokens, type KickAccount } from './kick.ts';
 import { closeDocks, openSubscriptions } from './twitch.ts';
 
 export const SESSION_SECONDS = 30 * 24 * 60 * 60;
@@ -11,6 +11,7 @@ const VALIDATE_EVERY_MS = 60 * 60 * 1000;
 /** Un objeto por usuario, nombrado por su id de Twitch. Sin 'tokens' guardados, hay que reconectar. */
 export class User extends DurableObject<Env> {
   #pending: Promise<string | null> | undefined;
+  #pendingKick: Promise<string | null> | undefined;
 
   /** Guarda la cuenta y devuelve el secreto de una sesión nueva. */
   async login(profile: Profile, tokens: Tokens): Promise<string> {
@@ -31,12 +32,17 @@ export class User extends DurableObject<Env> {
     return secret;
   }
 
-  async me(secret: string): Promise<(Profile & { reconnect: boolean; tiktok: string | null; kick: string | null }) | null> {
+  async me(secret: string): Promise<
+    (Profile & { reconnect: boolean; tiktok: string | null; kick: string | null; kickReconnect: boolean }) | null
+  > {
     const { kv } = this.ctx.storage;
     const expiresAt = kv.get<number>(`session:${await sha256(secret)}`);
     const profile = kv.get<Profile>('profile');
     if (!profile || !expiresAt || expiresAt <= Date.now()) return null;
-    return { ...profile, reconnect: !kv.get('tokens'), tiktok: await this.tiktokUser(), kick: (await this.kick())?.name ?? null };
+    const kick = (await this.kick())?.name ?? null;
+    return {
+      ...profile, reconnect: !kv.get('tokens'), tiktok: await this.tiktokUser(), kick, kickReconnect: !!kick && !kv.get('kickTokens'),
+    };
   }
 
   async logout(secret: string): Promise<void> {
@@ -57,8 +63,33 @@ export class User extends DurableObject<Env> {
     return this.ctx.storage.kv.get<KickAccount>('kick') ?? null;
   }
 
-  async setKick(account: KickAccount): Promise<void> {
+  async setKick(account: KickAccount, tokens: Tokens): Promise<void> {
+    const sealed = await encrypt(this.env.TOKEN_KEY, JSON.stringify(tokens));
+    // Una renovación en curso con los tokens viejos no debe pisar los nuevos.
+    while (this.#pendingKick) await this.#pendingKick.catch(() => {});
     this.ctx.storage.kv.put('kick', account);
+    this.ctx.storage.kv.put('kickTokens', sealed);
+  }
+
+  /** Como `accessToken`, para Kick: null si hay que volver a conectarlo. */
+  async kickToken(rejected?: string): Promise<string | null> {
+    while (rejected && this.#pendingKick) await this.#pendingKick.catch(() => {});
+    return (this.#pendingKick ??= this.#freshKickToken(rejected).finally(() => { this.#pendingKick = undefined; }));
+  }
+
+  async #freshKickToken(rejected?: string): Promise<string | null> {
+    const { kv } = this.ctx.storage;
+    const sealed = kv.get<Uint8Array>('kickTokens');
+    if (!sealed) return null;
+    const tokens: Tokens = JSON.parse(await decrypt(this.env.TOKEN_KEY, sealed));
+    if (tokens.access !== rejected && tokens.expiresAt - Date.now() > RENEW_MARGIN_MS) return tokens.access;
+    const renewed = await renewKickTokens(this.env, tokens.refresh);
+    if (!renewed) {
+      kv.delete('kickTokens');
+      return null;
+    }
+    kv.put('kickTokens', await encrypt(this.env.TOKEN_KEY, JSON.stringify(renewed)));
+    return renewed.access;
   }
 
   /** Corta los docks abiertos, de Kick y de Twitch. */

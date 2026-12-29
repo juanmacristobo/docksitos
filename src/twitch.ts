@@ -27,7 +27,7 @@ const askReconnect = () =>
 type Account = { accessToken(rejected?: string): Promise<string | null> };
 
 /** Llama a la API de Twitch en nombre del usuario. Devuelve null si hay que reconectar la cuenta. */
-async function helix(env: Env, account: Account, path: string, body?: unknown, method = body ? 'POST' : 'GET'): Promise<Response | null> {
+export async function twitchAsOwner(env: Env, account: Account, path: string, body?: unknown, method = body ? 'POST' : 'GET'): Promise<Response | null> {
   const send = (access: string) => fetch(`https://api.twitch.tv/helix/${path}`, {
     method,
     headers: {
@@ -59,7 +59,7 @@ export async function subscribe(env: Env, userId: string, request: Request): Pro
   const types = SUBSCRIPTIONS[dock];
   const results = await Promise.all(types.map(async ([type, version, reader]) => {
     try {
-      const response = await helix(env, account, 'eventsub/subscriptions', {
+      const response = await twitchAsOwner(env, account, 'eventsub/subscriptions', {
         type,
         version,
         condition: { broadcaster_user_id: userId, ...(reader && { [reader]: userId }) },
@@ -83,7 +83,7 @@ export async function subscribe(env: Env, userId: string, request: Request): Pro
 
 /** Suscripciones de los docks conectados ahora. Sin permiso de Twitch no puede haber ninguna. */
 export async function openSubscriptions(env: Env, account: Account): Promise<string[]> {
-  const response = await helix(env, account, 'eventsub/subscriptions?status=enabled');
+  const response = await twitchAsOwner(env, account, 'eventsub/subscriptions?status=enabled');
   if (!response) return [];
   if (!response.ok) throw new Error(`Twitch no listó las suscripciones (${response.status})`);
   const { data } = (await response.json()) as { data: { id: string; transport: { method: string } }[] };
@@ -93,7 +93,7 @@ export async function openSubscriptions(env: Env, account: Account): Promise<str
 /** Los docks abiertos dejan de recibir eventos. */
 export async function closeDocks(env: Env, account: Account): Promise<void> {
   await Promise.all((await openSubscriptions(env, account)).map(async (id) => {
-    const response = await helix(env, account, `eventsub/subscriptions?id=${encodeURIComponent(id)}`, undefined, 'DELETE');
+    const response = await twitchAsOwner(env, account, `eventsub/subscriptions?id=${encodeURIComponent(id)}`, undefined, 'DELETE');
     // 404: el dock se cerró mientras tanto.
     if (response && !response.ok && response.status !== 404) throw new Error(`Twitch no quitó una suscripción (${response.status})`);
   }));
@@ -101,7 +101,7 @@ export async function closeDocks(env: Env, account: Account): Promise<void> {
 
 /** null: fuera de línea. */
 export async function twitchViewers(env: Env, userId: string): Promise<number | null> {
-  const response = await helix(env, env.USERS.getByName(userId), `streams?user_id=${userId}`);
+  const response = await twitchAsOwner(env, env.USERS.getByName(userId), `streams?user_id=${userId}`);
   if (!response?.ok) throw new Error(response ? `Twitch respondió ${response.status}` : 'hay que reconectar Twitch');
   const { data } = (await response.json()) as { data: { viewer_count: number }[] };
   return data[0]?.viewer_count ?? null;
@@ -113,7 +113,7 @@ export async function badges(env: Env, userId: string): Promise<Response> {
   try {
     const paths = ['chat/badges/global', `chat/badges?broadcaster_id=${userId}`];
     const entries = [];
-    for (const response of await Promise.all(paths.map((path) => helix(env, account, path)))) {
+    for (const response of await Promise.all(paths.map((path) => twitchAsOwner(env, account, path)))) {
       if (!response) return askReconnect();
       if (!response.ok) throw new Error(`${response.status} ${await response.text()}`);
       const { data } = (await response.json()) as { data: BadgeSet[] };

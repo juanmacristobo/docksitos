@@ -1,4 +1,5 @@
 // @ts-check
+import { createComposer } from './lib/composer.js';
 import { connectTikTok } from './lib/euler.js';
 import { connectTwitch } from './lib/eventsub.js';
 import { createFeed } from './lib/feed.js';
@@ -13,6 +14,8 @@ const status = createStatus(
 );
 const tiktokButton = /** @type {HTMLButtonElement} */ (document.querySelector('#tiktok'));
 const list = /** @type {HTMLElement} */ (document.querySelector('#feed'));
+const composerForm = /** @type {HTMLFormElement} */ (document.querySelector('#composer'));
+const result = /** @type {HTMLElement} */ (document.querySelector('#result'));
 const key = location.hash.slice(1);
 const feed = createFeed(list, { max: 200, newestFirst: false });
 
@@ -34,12 +37,17 @@ connectTwitch({
   onStatus: (change) => status.show('twitch', change),
 });
 if (key) {
+  const composer = createComposer(key, composerForm, (text) => { result.textContent = text; });
+  composerForm.hidden = false;
   // Sin insignias el chat igual sirve.
   loadBadges().catch((error) => console.error('No se cargaron las insignias:', error));
   connectKick({
     dock: 'chat',
     key,
-    onChannel: (slug) => readKickChat({ slug, onEvent, onStatus: (change) => status.show('kick-chat', change) }),
+    onChannel: (slug) => {
+      composer.enable('kick');
+      readKickChat({ slug, onEvent, onStatus: (change) => status.show('kick-chat', change) });
+    },
     onEvent,
     onStatus: (change) => status.show('kick', change),
   });

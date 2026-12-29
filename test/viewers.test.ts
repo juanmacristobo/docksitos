@@ -14,7 +14,7 @@ async function count({ twitch, kick }: { twitch: () => Response; kick?: () => Re
     throw new Error(`Llamada inesperada: ${url}`);
   });
   const { call, key, objects } = await createSession();
-  if (kick) await objects.get('42')!.user.setKick({ id: '77', name: 'AnaKick' });
+  if (kick) await objects.get('42')!.user.setKick({ id: '77', name: 'AnaKick' }, { access: 'k', refresh: 'r', expiresAt: Date.now() + 1e7 });
   return (await call('/api/viewers', { headers: { authorization: `Bearer ${key}` } })).json();
 }
 

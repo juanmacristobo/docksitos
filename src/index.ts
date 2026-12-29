@@ -1,3 +1,4 @@
+import { act } from './actions.ts';
 import { fetchKickAccount, kickAuthorizeUrl, receiveKick, subscribeKick } from './kick.ts';
 import {
   authorizeUrl, exchangeCode, fetchProfile, isAllowed, isValidState, readCookie, revokeToken, sha256,
@@ -131,7 +132,8 @@ async function finishKick(request: Request, url: URL, env: Env): Promise<Respons
   const code = url.searchParams.get('code');
   if (!code) return notice(headers, 403, 'Kick no dio el permiso. Sin él, docksitos no sabe cuál es tu canal.');
   try {
-    await env.USERS.getByName(user.id).setKick(await fetchKickAccount(env, code, verifier, `${url.origin}/auth/kick/callback`));
+    const { account, tokens } = await fetchKickAccount(env, code, verifier, `${url.origin}/auth/kick/callback`);
+    await env.USERS.getByName(user.id).setKick(account, tokens);
     headers.set('location', '/');
     return new Response(null, { status: 302, headers });
   } catch (error) {
@@ -151,8 +153,8 @@ async function logout(request: Request, url: URL, env: Env): Promise<Response> {
 async function me(request: Request, env: Env): Promise<Response> {
   const user = await getUser(request, env);
   if (!user) return unauthorized();
-  const { login, name, reconnect, tiktok, kick } = user;
-  return Response.json({ login, name, reconnect, tiktok, kick }, { headers: NO_STORE });
+  const { login, name, reconnect, tiktok, kick, kickReconnect } = user;
+  return Response.json({ login, name, reconnect, tiktok, kick, kickReconnect }, { headers: NO_STORE });
 }
 
 async function dockKey(request: Request, url: URL, env: Env): Promise<Response> {
@@ -209,6 +211,11 @@ async function forDocks(request: Request, env: Env, reply: (userId: string) => P
   return user ? reply(user.id) : unauthorized();
 }
 
+/** Solo con la clave de un dock: con la cookie, otra web podría escribir o banear en nombre del usuario. */
+async function actOnChat(request: Request, env: Env): Promise<Response> {
+  return request.headers.has('authorization') ? forDocks(request, env, (id) => act(env, id, request)) : unauthorized();
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -225,6 +232,7 @@ export default {
       case 'POST /api/tiktok/user': return saveTikTokUser(request, url, env);
       case 'POST /api/tiktok/token': return forDocks(request, env, (id) => tiktokToken(env, id));
       case 'GET /api/viewers': return forDocks(request, env, (id) => viewers(env, id));
+      case 'POST /api/chat': return actOnChat(request, env);
       case 'POST /api/kick/subscribe': return forDocks(request, env, (id) => subscribeKick(env, id));
       case 'GET /api/kick/events': return kickEvents(request, url, env);
       case 'POST /api/twitch/subscribe': return forDocks(request, env, (id) => subscribe(env, id, request));

@@ -17,7 +17,7 @@ Primero se comprueba lo más incierto (TikTok). Después se arma una plataforma 
 | Un solo Worker sirve páginas, API y webhook | Un despliegue, una URL, sin CORS |
 | Un Durable Object por usuario | Guarda sus tokens y su configuración |
 | Un Durable Object por canal de Kick, nombrado por su id | El webhook llega con ese id: alcanza para encontrar los docks conectados, sin un índice aparte |
-| A Kick se suscribe la app, no el usuario | Alcanza con pedir `user:read` una vez y no hay tokens de Kick que guardar. Escribir y moderar (Fase 4) pedirá más permisos |
+| A Kick se suscribe la app, no el usuario | No hace falta pedir `events:subscribe`. El acceso del usuario se guarda cifrado solo para escribir y moderar |
 | El Worker crea las suscripciones de Twitch con el id de sesión del dock | El token nunca llega al navegador |
 | Formato común `FeedEvent` | Los dos docks comparten el mismo renderizado |
 
