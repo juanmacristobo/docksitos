@@ -37,7 +37,7 @@ function isTwitchSocket(url) {
  *   dock: 'chat' | 'activity',
  *   key: string,
  *   onEvent: (event: import('./types').FeedEvent | import('./types').Removal) => void,
- *   onStatus: (status: { state: 'connecting' | 'live' | 'error', message: string }) => void,
+ *   onStatus: (status: import('./status').Status) => void,
  * }} options
  */
 export function connectTwitch({ dock, key, onEvent, onStatus }) {
@@ -99,7 +99,7 @@ export function connectTwitch({ dock, key, onEvent, onStatus }) {
   function showLive() {
     const labels = [...new Set([...missing].map((type) => typeLabels[type] ?? type))];
     onStatus({
-      state: 'live',
+      state: labels.length ? 'warning' : 'live',
       message: labels.length ? `Conectado a Twitch, pero sin: ${labels.join(', ')}.` : 'Conectado a Twitch.',
     });
   }

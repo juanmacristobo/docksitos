@@ -5,7 +5,10 @@ import { loadHistory, saveEvent } from './lib/history.js';
 import { connectKick } from './lib/kick-socket.js';
 import { createStatus } from './lib/status.js';
 
-const showStatus = createStatus(/** @type {HTMLElement} */ (document.querySelector('#status')));
+const status = createStatus(
+  /** @type {HTMLElement} */ (document.querySelector('#connections')),
+  /** @type {HTMLElement} */ (document.querySelector('#status')),
+);
 const list = /** @type {HTMLElement} */ (document.querySelector('#feed'));
 const key = location.hash.slice(1);
 const feed = createFeed(list, { max: 100, newestFirst: true });
@@ -28,5 +31,5 @@ function onEvent(event) {
   saveEvent(key, event);
 }
 
-connectTwitch({ dock: 'activity', key, onEvent, onStatus: (status) => showStatus('twitch', status) });
-if (key) connectKick({ dock: 'activity', key, onEvent, onStatus: (status) => showStatus('kick', status) });
+connectTwitch({ dock: 'activity', key, onEvent, onStatus: (change) => status.show('twitch', change) });
+if (key) connectKick({ dock: 'activity', key, onEvent, onStatus: (change) => status.show('kick', change) });

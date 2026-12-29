@@ -24,7 +24,7 @@ const clock = new Intl.DateTimeFormat('es', { hour: '2-digit', minute: '2-digit'
  *   key: string,
  *   onEvent: (event: import('./types').FeedEvent) => void,
  *   onViewers?: (count: number) => void,
- *   onStatus: (status: { state: 'connecting' | 'live' | 'error', message: string, offline?: boolean }) => void,
+ *   onStatus: (status: import('./status').Status) => void,
  * }} options
  * @returns {() => void}
  */
@@ -49,12 +49,12 @@ export function connectTikTok({ key, onEvent, onViewers, onStatus }) {
     liveSince = Infinity;
   }
 
-  /** @param {string} message */
-  function goOffline(message) {
+  /** @param {string} message @param {'live' | 'warning'} [state] */
+  function goOffline(message, state = 'live') {
     drop();
     attempts = 0;
     busy = false;
-    onStatus({ state: 'live', message, offline: true });
+    onStatus({ state, message, offline: true });
   }
 
   function retrySoon() {
@@ -133,7 +133,7 @@ export function connectTikTok({ key, onEvent, onViewers, onStatus }) {
       if (code === NOT_LIVE || code === STREAM_ENDED) {
         return goOffline(`TikTok: @${user} no está en vivo.`);
       }
-      if (code === LIMIT_REACHED) return goOffline('TikTok: se alcanzó el límite gratis. Prueba más tarde.');
+      if (code === LIMIT_REACHED) return goOffline('TikTok: se alcanzó el límite gratis. Prueba más tarde.', 'warning');
       retrySoon();
     };
   }

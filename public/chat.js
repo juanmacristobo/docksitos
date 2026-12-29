@@ -5,10 +5,12 @@ import { createFeed } from './lib/feed.js';
 import { readKickChat } from './lib/kick-chat.js';
 import { connectKick } from './lib/kick-socket.js';
 import { createStatus } from './lib/status.js';
-import { createViewers, pollViewers } from './lib/viewers.js';
+import { pollViewers } from './lib/viewers.js';
 
-const showStatus = createStatus(/** @type {HTMLElement} */ (document.querySelector('#status')));
-const showViewers = createViewers(/** @type {HTMLElement} */ (document.querySelector('#viewers')));
+const status = createStatus(
+  /** @type {HTMLElement} */ (document.querySelector('#connections')),
+  /** @type {HTMLElement} */ (document.querySelector('#status')),
+);
 const tiktokButton = /** @type {HTMLButtonElement} */ (document.querySelector('#tiktok'));
 const list = /** @type {HTMLElement} */ (document.querySelector('#feed'));
 const key = location.hash.slice(1);
@@ -29,7 +31,7 @@ connectTwitch({
   dock: 'chat',
   key,
   onEvent,
-  onStatus: (status) => showStatus('twitch', status),
+  onStatus: (change) => status.show('twitch', change),
 });
 if (key) {
   // Sin insignias el chat igual sirve.
@@ -37,20 +39,20 @@ if (key) {
   connectKick({
     dock: 'chat',
     key,
-    onChannel: (slug) => readKickChat({ slug, onEvent, onStatus: (status) => showStatus('kick-chat', status) }),
+    onChannel: (slug) => readKickChat({ slug, onEvent, onStatus: (change) => status.show('kick-chat', change) }),
     onEvent,
-    onStatus: (status) => showStatus('kick', status),
+    onStatus: (change) => status.show('kick', change),
   });
-  pollViewers(key, showViewers);
+  pollViewers(key, status.count);
   const connect = connectTikTok({
     key,
     onEvent: feed.add,
-    onViewers: (count) => showViewers({ tiktok: count }),
-    onStatus: (status) => {
+    onViewers: (count) => status.count({ tiktok: count }),
+    onStatus: (change) => {
       // El número vuelve a llegar solo en cuanto se conecta.
-      showViewers({ tiktok: status.offline ? 'offline' : undefined });
-      tiktokButton.hidden = !status.offline;
-      showStatus('tiktok', status);
+      status.count({ tiktok: undefined });
+      status.show('tiktok', change);
+      tiktokButton.hidden = !change.offline;
     },
   });
   tiktokButton.addEventListener('click', connect);

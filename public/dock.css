@@ -21,12 +21,14 @@ body {
 #status[data-state="error"] { padding: 6px 8px; background: #5c1a1a; color: #fff; font-size: 14px; }
 #status[data-state="error"]::before { content: "⚠ " / "Error: "; }
 
-.bar { display: flex; flex-wrap: wrap; align-items: center; }
-.bar #status { flex: 1 1 60%; min-width: 0; }
-#viewers { display: flex; gap: 12px; margin: 0; padding: 2px 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
-#viewers:empty { display: none; }
-.viewers { white-space: nowrap; }
-#tiktok { min-height: 24px; margin: 2px 6px; padding: 0 8px; border: 1px solid #888; border-radius: 4px; background: #242428; color: #eee; font-size: 12px; white-space: nowrap; cursor: pointer; }
+.bar { display: flex; align-items: center; min-height: 28px; padding: 2px 4px; }
+#connections { display: flex; min-width: 0; }
+.connection, #tiktok { min-width: 24px; min-height: 24px; border: 0; border-radius: 4px; background: none; color: #eee; font: inherit; font-size: 13px; cursor: pointer; }
+.connection { display: flex; align-items: center; gap: 5px; padding: 0 6px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.connection:hover, .connection[aria-expanded="true"], #tiktok { background: var(--notice); }
+.connection:not([data-state="live"]) img { filter: grayscale(1); opacity: .6; }
+.connection[data-state="error"], .connection[data-state="warning"] { color: #ffb84d; }
+#tiktok { padding: 0; }
 
 .scroller { flex: 1; min-height: 0; overflow: hidden auto; }
 /* Invertida, el navegador deja la vista pegada abajo mientras nadie suba a leer. */

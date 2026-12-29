@@ -27,7 +27,7 @@ const typeLabels = {
  *   key: string,
  *   onChannel?: (slug: string) => void,
  *   onEvent: (event: import('./types').FeedEvent | import('./types').Removal) => void,
- *   onStatus: (status: { state: 'connecting' | 'live' | 'error', message: string }) => void,
+ *   onStatus: (status: import('./status').Status) => void,
  * }} options
  */
 export function connectKick({ dock, key, onChannel, onEvent, onStatus }) {
@@ -86,7 +86,7 @@ export function connectKick({ dock, key, onChannel, onEvent, onStatus }) {
       alive = true;
       liveSince = Date.now();
       const labels = [...new Set(failed.map((type) => typeLabels[type] ?? type))];
-      onStatus({ state: 'live', message: labels.length ? `Conectado a Kick, pero sin: ${labels.join(', ')}.` : 'Conectado a Kick.' });
+      onStatus({ state: labels.length ? 'warning' : 'live', message: labels.length ? `Conectado a Kick, pero sin: ${labels.join(', ')}.` : 'Conectado a Kick.' });
     };
     socket.onmessage = ({ data }) => {
       alive = true;

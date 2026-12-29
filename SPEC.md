@@ -51,7 +51,7 @@ Una sola línea de tiempo, con filtro por plataforma. Cada línea muestra de qu�
 - El ícono siempre está presente y lleva texto alternativo, así la plataforma no se distingue solo por color.
 - El Dock Actividad usa el mismo formato: `[Twitch] - ana: canjeó "Hidratate" (500 puntos)`.
 
-- **Barra superior:** espectadores de cada plataforma, más el estado de conexión (en vivo, fuera de línea, error).
+- **Barra superior:** un botón por plataforma con su ícono, su estado de conexión y sus espectadores. Al pulsarlo se lee el detalle; los problemas se leen sin pulsar.
 - **Twitch y Kick:** mensajes con color, insignias, emotes nativos y respuestas; bits/Kicks, subs y regalos de subs en línea; raids de Twitch.
 - **TikTok:** mensajes, regalos (nombre, cantidad y monedas), compartidos, follows y **cofres** (quién lo tiró, monedas y para cuántas personas). Junto al nombre, el corazón del club de fans: naranja si es miembro, gris si se le venció y nada si no lo es.
 - **Regalos en racha de TikTok:** una sola línea que se actualiza, no una por cada repetición.

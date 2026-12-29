@@ -63,7 +63,7 @@ async function startLive() {
   start();
   sockets[0].welcome();
   await settle();
-  assert.equal(last(statuses).state, 'live');
+  assert.ok(['live', 'warning'].includes(last(statuses).state));
 }
 
 beforeEach(() => {
@@ -114,11 +114,12 @@ test('sin clave no conecta y dice de dónde copiar la URL', () => {
   assert.match(last(statuses).message, /copiar la URL/);
 });
 
-test('los tipos rechazados se avisan sin salir de en vivo', async () => {
+test('los tipos rechazados se avisan sin cortar la conexión', async () => {
   respond = () => Response.json({
     failed: ['channel.channel_points_custom_reward_redemption.add', 'channel.channel_points_automatic_reward_redemption.add'],
   });
   await startLive();
+  assert.equal(last(statuses).state, 'warning');
   assert.equal(last(statuses).message.match(/canjes/g)?.length, 1);
 });
 
@@ -321,7 +322,7 @@ test('una revocación avisa; si se retiró el permiso, pide reconectar', async (
   const revoke = (type: string, status: string) =>
     sockets[0].send('revocation', { subscription: { type, status } }, { subscription_type: type });
   revoke('channel.follow', 'version_removed');
-  assert.equal(last(statuses).state, 'live');
+  assert.equal(last(statuses).state, 'warning');
   assert.match(last(statuses).message, /follows/);
 
   revoke('channel.bits.use', 'authorization_revoked');
