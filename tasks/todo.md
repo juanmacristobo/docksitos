@@ -52,7 +52,7 @@ Cada tarea termina con `npm test` y `npm run typecheck` en verde, además de su 
 
 ### Checkpoint B
 - [x] Antes de desplegar: validar cada hora el token de Twitch con los docks abiertos (alarma en `User`), y que regenerar las URLs corte también los docks ya abiertos.
-- [ ] Desplegado con tu OK, y los dos docks funcionando dentro de OBS con Twitch.
+- [x] Desplegado con tu OK, y los dos docks funcionando dentro de OBS con Twitch.
 
 ## Fase 2 — TikTok
 
@@ -70,7 +70,7 @@ Cada tarea termina con `npm test` y `npm run typecheck` en verde, además de su 
   - Archivos: `src/kick.ts`, `src/kick-relay.ts`, `src/user.ts`, `src/index.ts`, `public/index.html`, `test/kick-api.test.ts`
   - Depende de: Checkpoint B
 
-- [ ] **T9: Kick en los dos docks** (M) — programada y vista en el navegador con eventos de ejemplo; falta un vivo real
+- [ ] **T9: Kick en los dos docks** (M) — el chat se ve en OBS con mensajes reales, en tandas cada 10 segundos; falta un follow, una sub o unos Kicks reales
   - Acepta: el chat muestra mensajes con emotes e insignias, Kicks y subs; la actividad muestra follows, subs, subs regaladas y Kicks.
   - Verifica: tests del normalizador; vivo de prueba.
   - Archivos: `public/lib/kick.js`, `public/lib/kick-socket.js`, `public/lib/kick-chat.js`, `public/chat.js`, `public/activity.js`, `test/kick.test.ts`
