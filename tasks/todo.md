@@ -87,7 +87,7 @@ Cada tarea termina con `npm test` y `npm run typecheck` en verde, además de su 
   - Archivos: `src/viewers.ts`, `public/lib/viewers.js`, `public/chat.js`, `test/viewers.test.ts`
   - Depende de: T7, T9
 
-- [ ] **T11: Escribir en Twitch y Kick** (S) — programada y con tests; falta un envío real desde OBS
+- [x] **T11: Escribir en Twitch y Kick** (S) — probada con mensajes reales en las dos plataformas
   - Acepta: se envía a una o a ambas; si una falla, el dock dice cuál y no borra el texto.
   - Verifica: tests de permisos; envío real desde OBS.
   - Archivos: `src/actions.ts`, `src/kick.ts`, `src/user.ts`, `public/lib/composer.js`, `public/chat.html`, `test/actions.test.ts`
