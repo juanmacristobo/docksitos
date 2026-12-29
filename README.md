@@ -43,8 +43,7 @@ Necesitas la dirección de un docksitos ya publicado, y que su dueño agregue tu
 3. En OBS, abre **Docks → Docks de navegador personalizados** y pega las dos URLs que te da la página.
 4. Pulsa **Aplicar** y acomoda los docks donde quieras.
 
-> [!WARNING]
-> **Las URLs son como una contraseña.** Quien tenga una puede escribir con tu cuenta y banear en tus canales. No las muestres en el stream. Si se filtra una, pulsa **Regenerar URLs** y pega las nuevas en OBS.
+> ⚠️ **Las URLs son como una contraseña.** Quien tenga una puede escribir con tu cuenta y banear en tus canales. No las muestres en el stream. Si se filtra una, pulsa **Regenerar URLs** y pega las nuevas en OBS.
 
 ## 🔌 Qué permite cada plataforma
 
