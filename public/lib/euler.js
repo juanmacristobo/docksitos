@@ -7,11 +7,14 @@ const STREAM_ENDED = 4005;
 const LIMIT_REACHED = 4429;
 
 const MAX_RETRY_MS = 30_000;
-/** Mientras la sala está creada y sin empezar. No gasta cuota de Euler. */
-const WAITING_MS = 10_000;
+/** Al pulsar "Conectar" antes de transmitir, reintenta hasta 20 veces: cada una gasta 1 de la cuota de Euler. */
+const WAITING_MS = 30_000;
+const WAITING_TOTAL_MS = 10 * 60_000;
 const HEALTHY_MS = 30_000;
 /** Un vivo manda el número de espectadores cada pocos segundos: tanto silencio es una conexión muerta. */
 const SILENCE_MS = 90_000;
+
+const clock = new Intl.DateTimeFormat('es', { hour: '2-digit', minute: '2-digit' });
 
 /**
  * Se conecta al vivo de TikTok del dueño del dock. Si se corta, reconecta sola; si no hay vivo, avisa con `offline`
@@ -20,17 +23,19 @@ const SILENCE_MS = 90_000;
  * @param {{
  *   key: string,
  *   onEvent: (event: import('./types').FeedEvent) => void,
+ *   onViewers?: (count: number) => void,
  *   onStatus: (status: { state: 'connecting' | 'live' | 'error', message: string, offline?: boolean }) => void,
  * }} options
  * @returns {() => void}
  */
-export function connectTikTok({ key, onEvent, onStatus }) {
+export function connectTikTok({ key, onEvent, onViewers, onStatus }) {
   /** @type {WebSocket | undefined} */
   let active;
   let attempts = 0;
   /** Hay un intento, una conexión o un reintento en curso. */
   let busy = false;
   let liveSince = Infinity;
+  let waitUntil = 0;
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let silenceTimer;
   /** @type {ReturnType<typeof setTimeout> | undefined} */
@@ -81,11 +86,6 @@ export function connectTikTok({ key, onEvent, onStatus }) {
       return retrySoon();
     }
     if (!session.user) return onStatus({ state: 'live', message: '' });
-    if (session.waiting) {
-      onStatus({ state: 'connecting', message: 'TikTok: sala creada. Se conecta solo cuando empieces a transmitir.' });
-      retryTimer = setTimeout(connect, WAITING_MS);
-      return;
-    }
     open(session);
   }
 
@@ -107,10 +107,12 @@ export function connectTikTok({ key, onEvent, onStatus }) {
       if (!Array.isArray(messages)) return;
       if (liveSince === Infinity) {
         liveSince = Date.now();
+        waitUntil = 0;
         onStatus({ state: 'live', message: 'Conectado a TikTok.' });
       }
       for (const message of messages) {
         try {
+          if (message.type === 'WebcastRoomUserSeqMessage') onViewers?.(Number(message.data.viewerCount) || 0);
           const event = fromTikTok(message.type, message.data);
           if (event) onEvent(event);
         } catch (error) {
@@ -121,6 +123,13 @@ export function connectTikTok({ key, onEvent, onStatus }) {
 
     socket.onclose = ({ code }) => {
       if (socket !== active) return;
+      if (code === NOT_LIVE && Date.now() < waitUntil) {
+        drop();
+        const until = clock.format(waitUntil);
+        onStatus({ state: 'connecting', message: `TikTok: esperando a que transmitas. Reintenta solo hasta las ${until}.` });
+        retryTimer = setTimeout(connect, WAITING_MS);
+        return;
+      }
       if (code === NOT_LIVE || code === STREAM_ENDED) {
         return goOffline(`TikTok: @${user} no está en vivo.`);
       }
@@ -143,5 +152,8 @@ export function connectTikTok({ key, onEvent, onStatus }) {
     connect();
   }
   start();
-  return start;
+  return () => {
+    if (!busy) waitUntil = Date.now() + WAITING_TOTAL_MS;
+    start();
+  };
 }

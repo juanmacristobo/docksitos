@@ -2,7 +2,7 @@ import { fetchKickAccount, kickAuthorizeUrl, receiveKick, subscribeKick } from '
 import {
   authorizeUrl, exchangeCode, fetchProfile, isAllowed, isValidState, readCookie, revokeToken, sha256,
 } from './oauth.ts';
-import { createTikTokToken, isWaitingToStart, parseTikTokUser } from './tiktok.ts';
+import { createTikTokToken, parseTikTokUser } from './tiktok.ts';
 import { badges, subscribe } from './twitch.ts';
 import { SESSION_SECONDS } from './user.ts';
 
@@ -189,7 +189,6 @@ async function saveTikTokUser(request: Request, url: URL, env: Env): Promise<Res
 async function tiktokToken(env: Env, userId: string): Promise<Response> {
   const user = await env.USERS.getByName(userId).tiktokUser();
   if (!user) return Response.json({ user: null }, { headers: NO_STORE });
-  if (await isWaitingToStart(user)) return Response.json({ user, waiting: true }, { headers: NO_STORE });
   return createTikTokToken(env, user);
 }
 

@@ -79,19 +79,40 @@ test('sin vivo, al terminar o con el límite alcanzado espera a que se pulse el 
   }
 });
 
-test('con la sala creada espera sin conectar, y conecta sola cuando empieza el vivo', async () => {
-  reply = () => Response.json({ user: 'ana.live', waiting: true });
+test('pulsar el botón antes de transmitir reintenta solo, con un límite de intentos', async () => {
   await start();
-  assert.match(statuses.at(-1).message, /sala creada/);
-  assert.ok(!statuses.at(-1).offline);
-  mock.timers.tick(10_000);
+  last().onclose!({ code: 4404 });
+  connect();
   await flush();
-  assert.equal(count(), 0);
+  const before = count();
+  while (!statuses.at(-1).offline) {
+    last().onclose!({ code: 4404 });
+    if (!statuses.at(-1).offline) assert.match(statuses.at(-1).message, /esperando a que transmitas/);
+    mock.timers.tick(30_000);
+    await flush();
+  }
+  assert.equal(count() - before, 20);
+});
 
-  reply = () => Response.json({ user: 'ana.live', token: 'jwt' });
-  mock.timers.tick(10_000);
+test('después de estar en vivo, el fin del vivo no deja al dock reintentando', async () => {
+  await start();
+  last().onclose!({ code: 4404 });
+  connect();
   await flush();
-  assert.equal(count(), 1);
+  last().send([chat]);
+  last().onclose!({ code: 1006 });
+  mock.timers.tick(1000);
+  await flush();
+  last().onclose!({ code: 4404 });
+  assert.equal(statuses.at(-1).offline, true);
+});
+
+test('informa los espectadores', async () => {
+  const counts: number[] = [];
+  connectTikTok({ key: '42.secreto', onEvent: () => {}, onStatus: () => {}, onViewers: (count) => counts.push(count) });
+  await flush();
+  last().send([{ type: 'WebcastRoomUserSeqMessage', data: { viewerCount: 243 } }, { type: 'WebcastRoomUserSeqMessage', data: { viewerCount: '7' } }]);
+  assert.deepEqual(counts, [243, 7]);
 });
 
 test('pulsar dos veces no abre dos conexiones', async () => {
