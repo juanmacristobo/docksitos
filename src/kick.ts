@@ -35,12 +35,23 @@ async function getToken(env: Env, params: Record<string, string>): Promise<strin
   return ((await response.json()) as { access_token: string }).access_token;
 }
 
+let cachedToken: { value: string; expiresAt: number } | undefined;
+
+/** Acceso de la app, no del usuario. Kick lo da por 60 días. */
+async function appToken(env: Env): Promise<string> {
+  if (!cachedToken || cachedToken.expiresAt <= Date.now()) {
+    cachedToken = { value: await getToken(env, { grant_type: 'client_credentials' }), expiresAt: Date.now() + 60 * 60 * 1000 };
+  }
+  return cachedToken.value;
+}
+
 async function api<T>(path: string, token: string, body?: unknown): Promise<T> {
   const response = await fetch(`https://api.kick.com/public/v1/${path}`, {
     method: body ? 'POST' : 'GET',
     headers: { authorization: `Bearer ${token}`, ...(body ? { 'content-type': 'application/json' } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
+  if (response.status === 401) cachedToken = undefined;
   if (!response.ok) throw new Error(`${path}: ${response.status} ${await response.text()}`);
   return ((await response.json()) as { data: T }).data;
 }
@@ -58,7 +69,7 @@ export async function subscribeKick(env: Env, userId: string): Promise<Response>
   const account = await env.USERS.getByName(userId).kick();
   if (!account) return Response.json({ user: null }, { headers });
   try {
-    const token = await getToken(env, { grant_type: 'client_credentials' });
+    const token = await appToken(env);
     const path = 'events/subscriptions';
     const current = await api<{ event: string }[] | null>(`${path}?broadcaster_user_id=${account.id}`, token);
     const missing = [...EVENTS.keys()].filter((name) => !current?.some(({ event }) => event === name));
@@ -77,6 +88,13 @@ export async function subscribeKick(env: Env, userId: string): Promise<Response>
     console.error('Falló la suscripción a Kick:', (error as Error).message);
     return Response.json({ error: 'Kick no respondió' }, { status: 502, headers });
   }
+}
+
+/** null: fuera de línea. */
+export async function kickViewers(env: Env, account: KickAccount): Promise<number | null> {
+  const [{ stream }] = await api<{ stream?: { is_live: boolean; viewer_count: number } }[]>(
+    `channels?broadcaster_user_id=${account.id}`, await appToken(env));
+  return stream?.is_live ? stream.viewer_count : null;
 }
 
 // Kick puede cambiar la clave en cualquier momento. Los avisos rechazados mientras tanto los vuelve a enviar.

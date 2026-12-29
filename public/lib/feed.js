@@ -7,7 +7,7 @@
 /** El fondo más claro de dock.css (`--notice`): lo que contrasta con él contrasta con todos. */
 export const BACKGROUND = '#242428';
 
-const platforms = { twitch: 'Twitch', kick: 'Kick', tiktok: 'TikTok' };
+export const platforms = { twitch: 'Twitch', kick: 'Kick', tiktok: 'TikTok' };
 const clock = new Intl.DateTimeFormat('es', { hour: '2-digit', minute: '2-digit' });
 const fullDate = new Intl.DateTimeFormat('es', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -78,7 +78,7 @@ export function readableColor(color) {
  * @param {string} className
  * @param {string} [text] Siempre como texto: puede venir de un usuario.
  */
-function element(tag, className, text = '') {
+export function element(tag, className, text = '') {
   const node = document.createElement(tag);
   node.className = className;
   node.textContent = text;
@@ -86,7 +86,7 @@ function element(tag, className, text = '') {
 }
 
 /** @param {string} src @param {string} text @param {string} className */
-function picture(src, text, className) {
+export function picture(src, text, className) {
   const image = new Image();
   image.className = className;
   image.alt = image.title = text;

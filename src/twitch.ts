@@ -99,6 +99,14 @@ export async function closeDocks(env: Env, account: Account): Promise<void> {
   }));
 }
 
+/** null: fuera de línea. */
+export async function twitchViewers(env: Env, userId: string): Promise<number | null> {
+  const response = await helix(env, env.USERS.getByName(userId), `streams?user_id=${userId}`);
+  if (!response?.ok) throw new Error(response ? `Twitch respondió ${response.status}` : 'hay que reconectar Twitch');
+  const { data } = (await response.json()) as { data: { viewer_count: number }[] };
+  return data[0]?.viewer_count ?? null;
+}
+
 /** Insignias por "set_id/id". Las del canal van al final para que ganen a las globales. */
 export async function badges(env: Env, userId: string): Promise<Response> {
   const account = env.USERS.getByName(userId);

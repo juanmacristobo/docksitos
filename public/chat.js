@@ -5,8 +5,10 @@ import { createFeed } from './lib/feed.js';
 import { readKickChat } from './lib/kick-chat.js';
 import { connectKick } from './lib/kick-socket.js';
 import { createStatus } from './lib/status.js';
+import { createViewers, pollViewers } from './lib/viewers.js';
 
 const showStatus = createStatus(/** @type {HTMLElement} */ (document.querySelector('#status')));
+const showViewers = createViewers(/** @type {HTMLElement} */ (document.querySelector('#viewers')));
 const tiktokButton = /** @type {HTMLButtonElement} */ (document.querySelector('#tiktok'));
 const list = /** @type {HTMLElement} */ (document.querySelector('#feed'));
 const key = location.hash.slice(1);
@@ -39,10 +41,14 @@ if (key) {
     onEvent,
     onStatus: (status) => showStatus('kick', status),
   });
+  pollViewers(key, showViewers);
   const connect = connectTikTok({
     key,
     onEvent: feed.add,
+    onViewers: (count) => showViewers({ tiktok: count }),
     onStatus: (status) => {
+      // El número vuelve a llegar solo en cuanto se conecta.
+      showViewers({ tiktok: status.offline ? 'offline' : undefined });
       tiktokButton.hidden = !status.offline;
       showStatus('tiktok', status);
     },

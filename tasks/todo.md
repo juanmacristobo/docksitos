@@ -81,10 +81,10 @@ Cada tarea termina con `npm test` y `npm run typecheck` en verde, además de su 
 
 ## Fase 4 — Interacción
 
-- [ ] **T10: Espectadores en vivo** (S)
+- [ ] **T10: Espectadores en vivo** (S) — programada y con tests; falta publicarla y comparar los números en un vivo real
   - Acepta: la barra muestra el número por plataforma, actualizado al menos cada 60 s, y distingue "fuera de línea" de "error".
   - Verifica: comparar con cada plataforma durante un vivo.
-  - Archivos: `src/viewers.ts`, `public/chat.js`, `test/viewers.test.ts`
+  - Archivos: `src/viewers.ts`, `public/lib/viewers.js`, `public/chat.js`, `test/viewers.test.ts`
   - Depende de: T7, T9
 
 - [ ] **T11: Escribir en Twitch y Kick** (S)

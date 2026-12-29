@@ -5,6 +5,7 @@ import {
 import { createTikTokToken, parseTikTokUser } from './tiktok.ts';
 import { badges, subscribe } from './twitch.ts';
 import { SESSION_SECONDS } from './user.ts';
+import { viewers } from './viewers.ts';
 
 export { KickRelay } from './kick-relay.ts';
 export { User } from './user.ts';
@@ -223,6 +224,7 @@ export default {
       case 'POST /api/dock-key': return dockKey(request, url, env);
       case 'POST /api/tiktok/user': return saveTikTokUser(request, url, env);
       case 'POST /api/tiktok/token': return forDocks(request, env, (id) => tiktokToken(env, id));
+      case 'GET /api/viewers': return forDocks(request, env, (id) => viewers(env, id));
       case 'POST /api/kick/subscribe': return forDocks(request, env, (id) => subscribeKick(env, id));
       case 'GET /api/kick/events': return kickEvents(request, url, env);
       case 'POST /api/twitch/subscribe': return forDocks(request, env, (id) => subscribe(env, id, request));
