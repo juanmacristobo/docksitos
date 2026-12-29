@@ -4,6 +4,8 @@ import { fromKick } from './kick.js';
 
 const MAX_RETRY_MS = 30_000;
 const HEALTHY_MS = 30_000;
+/** Los avisos de chat pueden llegar horas tarde: para entonces ya se mostraron desde kick-chat.js. */
+const LATE_MS = 60_000;
 /** Un corte de internet no cierra la conexión: se nota porque nadie responde al "ping". */
 const PING_MS = 30_000;
 
@@ -23,12 +25,14 @@ const typeLabels = {
  * @param {{
  *   dock: 'chat' | 'activity',
  *   key: string,
+ *   onChannel?: (slug: string) => void,
  *   onEvent: (event: import('./types').FeedEvent | import('./types').Removal) => void,
  *   onStatus: (status: { state: 'connecting' | 'live' | 'error', message: string }) => void,
  * }} options
  */
-export function connectKick({ dock, key, onEvent, onStatus }) {
+export function connectKick({ dock, key, onChannel, onEvent, onStatus }) {
   let attempts = 0;
+  let announced = false;
 
   function retry() {
     onStatus({ state: 'connecting', message: 'Sin conexión con Kick. Reintentando…' });
@@ -49,8 +53,10 @@ export function connectKick({ dock, key, onEvent, onStatus }) {
     } catch {
       return retry();
     }
-    if (session.user) open(session.failed);
-    else onStatus({ state: 'live', message: '' });
+    if (!session.user) return onStatus({ state: 'live', message: '' });
+    if (!announced) onChannel?.(session.slug);
+    announced = true;
+    open(session.failed);
   }
 
   /** @param {string[]} failed */
@@ -87,6 +93,7 @@ export function connectKick({ dock, key, onEvent, onStatus }) {
       if (data === 'pong') return;
       try {
         const { type, id, at, body } = JSON.parse(data);
+        if (type === 'chat.message.sent' && Date.now() - Date.parse(body.created_at) > LATE_MS) return;
         const event = fromKick(type, body, { id, at });
         if (event) onEvent(event);
       } catch (error) {

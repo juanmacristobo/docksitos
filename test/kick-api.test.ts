@@ -23,6 +23,7 @@ function mockKick({ existing = [] as string[], reject = [] as string[] } = {}) {
     if (url.endsWith('/public-key')) return Response.json({ data: { public_key: publicKey } });
     if (url.endsWith('/users')) return Response.json({ data: [{ user_id: 77, name: 'AnaKick', email: 'ana@ejemplo.com' }] });
     if (url === `${SUBSCRIPTIONS}?broadcaster_user_id=77`) return Response.json({ data: existing.map((event) => ({ event })) });
+    if (url === 'https://api.kick.com/public/v1/channels?broadcaster_user_id=77') return Response.json({ data: [{ slug: 'anakick' }] });
     if (url === SUBSCRIPTIONS) {
       return Response.json({ data: body.events.map(({ name }: any) => (reject.includes(name) ? { name, error: 'no' } : { name, subscription_id: 's' })) });
     }
@@ -87,8 +88,8 @@ test('al abrir un dock se crean solo las suscripciones que faltan, y se dice cuÃ
   await connect(app);
   calls.length = 0;
 
-  assert.deepEqual(await (await subscribe(app.call, app.key)).json(), { user: 'AnaKick', failed: ['kicks.gifted'] });
-  const { body, auth } = calls.at(-1)!;
+  assert.deepEqual(await (await subscribe(app.call, app.key)).json(), { user: 'AnaKick', slug: 'anakick', failed: ['kicks.gifted'] });
+  const { body, auth } = calls.find(({ url, body }) => url === SUBSCRIPTIONS && body)!;
   assert.equal(auth, 'Bearer token-client_credentials');
   assert.equal(body.broadcaster_user_id, 77);
   assert.deepEqual(body.events.map(({ name }: any) => name).sort(), [

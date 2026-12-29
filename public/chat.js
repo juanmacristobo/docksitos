@@ -2,6 +2,7 @@
 import { connectTikTok } from './lib/euler.js';
 import { connectTwitch } from './lib/eventsub.js';
 import { createFeed } from './lib/feed.js';
+import { readKickChat } from './lib/kick-chat.js';
 import { connectKick } from './lib/kick-socket.js';
 import { createStatus } from './lib/status.js';
 
@@ -31,7 +32,13 @@ connectTwitch({
 if (key) {
   // Sin insignias el chat igual sirve.
   loadBadges().catch((error) => console.error('No se cargaron las insignias:', error));
-  connectKick({ dock: 'chat', key, onEvent, onStatus: (status) => showStatus('kick', status) });
+  connectKick({
+    dock: 'chat',
+    key,
+    onChannel: (slug) => readKickChat({ slug, onEvent, onStatus: (status) => showStatus('kick-chat', status) }),
+    onEvent,
+    onStatus: (status) => showStatus('kick', status),
+  });
   const connect = connectTikTok({
     key,
     onEvent: feed.add,

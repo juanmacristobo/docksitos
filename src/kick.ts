@@ -69,9 +69,10 @@ export async function subscribeKick(env: Env, userId: string): Promise<Response>
         method: 'webhook',
       })
       : [];
+    const [{ slug }] = await api<{ slug: string }[]>(`channels?broadcaster_user_id=${account.id}`, token);
     const failed = results.filter(({ error }) => error);
     if (failed.length) console.error('Kick no aceptó:', JSON.stringify(failed));
-    return Response.json({ user: account.name, failed: failed.map(({ name }) => name) }, { headers });
+    return Response.json({ user: account.name, slug, failed: failed.map(({ name }) => name) }, { headers });
   } catch (error) {
     console.error('Falló la suscripción a Kick:', (error as Error).message);
     return Response.json({ error: 'Kick no respondió' }, { status: 502, headers });

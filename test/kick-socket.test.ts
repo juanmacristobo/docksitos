@@ -18,11 +18,12 @@ class FakeSocket {
 
 let events: any[];
 let statuses: any[];
+let channels: string[];
 let reply: () => Response;
 const flush = async () => { for (let i = 0; i < 10; i++) await Promise.resolve(); await new Promise((ok) => setImmediate(ok)); };
 const last = () => FakeSocket.all.at(-1)!;
 const start = async () => {
-  connectKick({ dock: 'chat', key: '42.clave', onEvent: (event) => events.push(event), onStatus: (status) => statuses.push(status) });
+  connectKick({ dock: 'chat', key: '42.clave', onChannel: (slug) => channels.push(slug), onEvent: (event) => events.push(event), onStatus: (status) => statuses.push(status) });
   await flush();
 };
 
@@ -30,7 +31,8 @@ beforeEach(() => {
   FakeSocket.all = [];
   events = [];
   statuses = [];
-  reply = () => Response.json({ user: 'AnaKick', failed: [] });
+  channels = [];
+  reply = () => Response.json({ user: 'AnaKick', slug: 'anakick', failed: [] });
   mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'], now: 1_000_000 });
   mock.method(globalThis, 'fetch', async () => reply());
   Object.assign(globalThis, { WebSocket: FakeSocket, location: { href: 'https://docks.test/chat' } });
@@ -89,4 +91,16 @@ test('se reconecta si se cierra o si deja de responder', async () => {
   mock.timers.tick(1000);
   await flush();
   assert.equal(FakeSocket.all.length, 3);
+  assert.deepEqual(channels, ['anakick']);
+});
+
+test('un mensaje que llega muy tarde no aparece como nuevo', async () => {
+  await start();
+  const send = (id: string, age: number) => last().onmessage!({ data: JSON.stringify({
+    type: 'chat.message.sent', id, at: Date.now(),
+    body: { message_id: id, content: 'hola', created_at: new Date(Date.now() - age).toISOString(), sender: { user_id: 9, username: 'beto' } },
+  }) });
+  send('tarde', 9 * 60_000);
+  send('a-tiempo', 2000);
+  assert.deepEqual(events.map(({ id }) => id), ['a-tiempo']);
 });
