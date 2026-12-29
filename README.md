@@ -1,96 +1,91 @@
+<div align="center">
+
+<img src="docs/icono.svg" alt="" width="120">
+
 # docksitos
 
-Dos docks livianos para OBS que juntan **TikTok, Twitch y Kick**:
+**TikTok, Twitch y Kick juntos en dos docks livianos para OBS.**<br>
+Lee los tres chats en una sola lista, escribe y modera sin salir de OBS.
 
-- **Dock Chat:** los tres chats en una sola lista, con regalos, cofres y compartidos de TikTok, bits, Kicks y subs. Muestra los espectadores de cada plataforma y permite escribir y moderar en Twitch y Kick.
-- **Dock Actividad:** follows, subs, bits, Kicks, raids y canjes de puntos de Twitch y Kick, con los últimos 100 guardados.
+![OBS Studio](https://img.shields.io/badge/OBS_Studio-302E31?logo=obsstudio&logoColor=white)
+![Cloudflare Workers](https://img.shields.io/badge/Cloudflare_Workers-F38020?logo=cloudflare&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+[![Licencia MIT](https://img.shields.io/badge/Licencia-MIT-772CE8)](LICENSE)
+<br>
+![Twitch](https://img.shields.io/badge/Twitch-9146FF?logo=twitch&logoColor=white)
+![Kick](https://img.shields.io/badge/Kick-53FC18?logo=kick&logoColor=black)
+![TikTok](https://img.shields.io/badge/TikTok-000000?logo=tiktok&logoColor=white)
 
-En OBS suman unos 40 MB de memoria, contra 241 MB de los cuatro docks que reemplazan ([cómo se midió](docs/consumo.md)).
+<img src="docs/docks.png" alt="Los dos docks: a la izquierda, follows, subs, bits, Kicks y canjes de Twitch y Kick; a la derecha, los mensajes de Twitch, Kick y TikTok en una sola lista" width="760">
 
-## Usarlo
+<sub>Mensajes de ejemplo.</sub>
 
-Necesitas la dirección de un docksitos ya publicado y que su dueño agregue tu usuario de Twitch a la lista. Si no tienes ninguno, [publica el tuyo](#publicar-tu-propia-copia).
+</div>
 
-1. Abre la dirección en tu navegador y pulsa **Entrar con Twitch**.
-2. Opcional: escribe tu usuario de **TikTok** y pulsa **Guardar**. No hace falta tu contraseña.
-3. Opcional: pulsa **Conectar Kick** y acepta los permisos.
-4. En OBS, abre **Docks → Docks de navegador personalizados**. Agrega dos filas, con el nombre que quieras, y pega en cada una la URL que copias de la página.
-5. Pulsa **Aplicar** y acomoda los docks.
+---
 
-> **Las URLs son como una contraseña.** Quien tenga una puede ver tu chat, escribir con tu cuenta y banear en tus canales. No las muestres en el stream. Si se filtra una, pulsa **Regenerar URLs** y pega las nuevas en OBS.
+## ✨ Qué hace
 
-### En cada vivo
+- 💬 **Un solo chat:** cada mensaje lleva el ícono de su plataforma, con emotes, insignias y mensajes destacados.
+- 🎁 **Todo lo de TikTok:** regalos, compartidos, cofres con sus monedas y quién se va uniendo.
+- 🔔 **Actividad de Twitch y Kick:** follows, subs, bits, Kicks, raids y canjes de puntos.
+- ✍️ **Escribe en Twitch y Kick a la vez,** o elige solo una.
+- 🛡️ **Modera desde el chat:** pulsa un nombre para borrar, silenciar o banear en Twitch y Kick.
+- 👀 **Espectadores en vivo** de cada plataforma.
+- 🪶 **Liviano:** unos 40 MB en OBS, contra 241 MB de los cuatro docks que reemplaza ([cómo se midió](docs/consumo.md)).
 
-- **TikTok:** si abriste OBS antes de transmitir, pulsa **↻** junto a su ícono. Reintenta solo durante 10 minutos.
-- **Los íconos de arriba** muestran el estado de cada plataforma. En color, está conectada; en gris, no. Pulsa uno para leer el detalle.
-- **Para moderar,** pulsa el nombre de alguien en el chat.
-- **Si algo queda raro,** haz clic derecho dentro del dock y actualízalo.
+## 🚀 Inicio rápido
 
-### Lo que no hace
+Necesitas la dirección de un docksitos ya publicado, y que su dueño agregue tu usuario de Twitch. ¿No tienes ninguno? **[Publica tu propia copia](docs/PUBLICAR.md)**, gratis.
 
-- TikTok es solo lectura: no se puede escribir ni moderar.
-- El chat de Kick llega con 10 a 20 segundos de demora. Sus avisos oficiales de chat [están fallando](https://github.com/KickEngineering/KickDevDocs/issues/461), así que el dock lee la lista pública de mensajes, que Kick puede cambiar sin aviso.
-- Lo que pasa con el dock cerrado no se recupera.
-- No muestra emotes de 7TV, BTTV ni FFZ.
+1. Abre la dirección y pulsa **Entrar con Twitch**.
+2. Si quieres, agrega tu usuario de **TikTok** (sin contraseña) y pulsa **Conectar Kick**.
+3. En OBS, abre **Docks → Docks de navegador personalizados** y pega las dos URLs que te da la página.
+4. Pulsa **Aplicar** y acomoda los docks donde quieras.
 
-## Privacidad
+> [!WARNING]
+> **Las URLs son como una contraseña.** Quien tenga una puede escribir con tu cuenta y banear en tus canales. No las muestres en el stream. Si se filtra una, pulsa **Regenerar URLs** y pega las nuevas en OBS.
 
-| Qué | Dónde queda |
-|---|---|
-| Mensajes, regalos y actividad | En tu OBS. El servidor no los guarda; los avisos de Kick pasan por él y siguen de largo |
-| Tu acceso a Twitch y Kick | En el servidor, cifrado. Se usa para leer, escribir y moderar en tu canal |
-| Tu nombre de Twitch, tu canal de Kick y tu usuario de TikTok | En el servidor |
-| La conexión con TikTok | La hace [Euler Stream](https://www.eulerstream.com), un servicio externo que recibe tu usuario de TikTok |
+## 🔌 Qué permite cada plataforma
 
-El dueño del servidor tiene la clave de cifrado: usa solo la copia de alguien en quien confíes.
+| | Leer | Escribir y moderar | Ten en cuenta |
+|---|:---:|:---:|---|
+| ![Twitch](https://img.shields.io/badge/-Twitch-9146FF?logo=twitch&logoColor=white) | ✅ | ✅ | Al instante |
+| ![Kick](https://img.shields.io/badge/-Kick-53FC18?logo=kick&logoColor=black) | ✅ | ✅ | El chat llega con 10 a 20 segundos de demora |
+| ![TikTok](https://img.shields.io/badge/-TikTok-000000?logo=tiktok&logoColor=white) | ✅ | ❌ | Si abriste OBS antes de transmitir, pulsa **↻** junto a su ícono |
 
-Para cortar el acceso, desconecta docksitos en la configuración de tu cuenta de Twitch y de Kick. Para quitar TikTok, borra el usuario y pulsa **Guardar**. Todavía no hay un botón que borre la cuenta entera: pídeselo al dueño del servidor.
+<details>
+<summary><b>🐢 Por qué el chat de Kick tarda</b></summary>
 
-## Publicar tu propia copia
+Los avisos oficiales de chat de Kick [están fallando](https://github.com/KickEngineering/KickDevDocs/issues/461). Mientras tanto, el dock lee cada 10 segundos la lista pública de mensajes, que Kick puede cambiar sin aviso. Los follows, subs y Kicks usan la vía oficial.
 
-Funciona con los planes gratis de Cloudflare y Euler Stream. Necesitas [Node.js](https://nodejs.org) 22.19 o posterior, Git y una cuenta en cada servicio.
+</details>
 
-1. Descarga el código:
+<details>
+<summary><b>🔧 Si algo no anda</b></summary>
 
-   ```
-   git clone https://github.com/juanmacristobo/docksitos.git
-   cd docksitos
-   npm install
-   npx wrangler login
-   ```
+- **Un ícono está gris:** esa plataforma no está conectada. Púlsalo para leer el motivo.
+- **TikTok no conecta:** pulsa **↻**. Reintenta solo durante 10 minutos.
+- **El dock quedó raro o no ves un cambio:** haz clic derecho dentro del dock y actualízalo.
+- **Falta algo que pasó antes:** lo que ocurre con el dock cerrado no se recupera.
+- **No se ven los emotes de 7TV, BTTV o FFZ:** todavía no los muestra.
 
-2. Averigua tu dirección. Será `https://docksitos.<tu-subdominio>.workers.dev`; el subdominio está en el panel de Cloudflare, en **Workers & Pages**.
+</details>
 
-3. Crea las aplicaciones, cambiando `<dirección>` por la tuya:
+<details>
+<summary><b>🔒 Qué datos se guardan</b></summary>
 
-   | Servicio | Qué configurar |
-   |---|---|
-   | [Twitch](https://dev.twitch.tv/console/apps) | Tipo **confidencial**. URL de redirección: `<dirección>/auth/twitch/callback` |
-   | [Kick](https://kick.com/settings/developer) | Redirect URL: `<dirección>/auth/kick/callback`. Webhooks activados: `<dirección>/webhooks/kick`. Permisos: *Read user information*, *Write to chat feed* y los dos de *Execute moderation actions* |
-   | [Euler Stream](https://www.eulerstream.com) | Crea una clave y copia también el número de cuenta |
+- **Mensajes y actividad:** no se guardan en el servidor. Los últimos 100 eventos del Dock Actividad quedan en tu OBS.
+- **Tu acceso a Twitch y Kick:** en el servidor, cifrado. Se usa solo para tu canal.
+- **Tus nombres de usuario** de Twitch, Kick y TikTok: en el servidor.
+- **TikTok** pasa por [Euler Stream](https://www.eulerstream.com), un servicio externo que recibe tu usuario.
 
-4. Copia `.dev.vars.example` como `.dev.vars` y completa todos los valores. Ese archivo tiene tus claves: no se sube al repo.
+El dueño del servidor tiene la clave de cifrado: usa solo la copia de alguien en quien confíes. Para cortar el acceso, desconecta docksitos en la configuración de tu cuenta de Twitch y de Kick. Todavía no hay un botón que borre la cuenta entera: pídeselo al dueño del servidor.
 
-5. Publica:
+</details>
 
-   ```
-   npx wrangler deploy --secrets-file .dev.vars
-   ```
+## 🛠️ Para desarrollar
 
-**Para sumar a un colega,** agrega su usuario de Twitch a `ALLOWED_TWITCH_LOGINS` en `.dev.vars`, separado por una coma, y repite el paso 5. Todos comparten la cuota gratis de tu copia.
+[Cómo publicarlo y probarlo en tu PC](docs/PUBLICAR.md) · [Diseño y decisiones](SPEC.md)
 
-## Desarrollo
-
-```
-npm run dev
-npm test
-npm run typecheck
-```
-
-En local, la página está en `http://localhost:8787`. Para entrar con Twitch, agrega también `http://localhost:8787/auth/twitch/callback` a tu aplicación. Kick solo manda avisos a una dirección pública, así que sus follows, subs y Kicks no llegan en local.
-
-El diseño y las decisiones están en [SPEC.md](SPEC.md).
-
-## Licencia
-
-[MIT](LICENSE)
+docksitos es un proyecto independiente, sin relación con OBS, Twitch, Kick ni TikTok.
