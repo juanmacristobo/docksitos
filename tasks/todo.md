@@ -56,7 +56,7 @@ Cada tarea termina con `npm test` y `npm run typecheck` en verde, además de su 
 
 ## Fase 2 — TikTok
 
-- [ ] **T7: TikTok en el Dock Chat** (M) — probada en un vivo propio; falta un cofre real
+- [ ] **T7: TikTok en el Dock Chat** (M) — mensajes, regalos y compartidos probados en un vivo propio; falta un cofre real y ver las uniones en OBS
   - Acepta: mensajes, regalos con monedas, compartidos, follows y cofres con autor, monedas y personas; una racha ×50 ocupa una línea; un cofre se muestra una sola vez (por `envelopeId`) y se ignoran los avisos de cofre retirado (`display: 2`, sin monedas); si no estás en vivo, no reintenta solo (cada intento gasta 1 de la cuota): se conecta con un botón chico en el dock. Al pulsarlo antes de transmitir, reintenta cada 30 s durante 10 minutos como máximo (TikTok no le informa la sala creada a Cloudflare).
   - Verifica: tests con los eventos de T2; un vivo propio con un cofre real.
   - Archivos: `public/lib/tiktok.js`, `public/chat.js`, `src/tiktok.ts`, `public/index.html`, `test/tiktok.test.ts`
@@ -93,7 +93,7 @@ Cada tarea termina con `npm test` y `npm run typecheck` en verde, además de su 
   - Archivos: `src/actions.ts`, `src/kick.ts`, `src/user.ts`, `public/lib/composer.js`, `public/chat.html`, `test/actions.test.ts`
   - Depende de: T9
 
-- [ ] **T12: Moderar en Twitch y Kick** (M) — programada y con tests; falta probarla con una cuenta secundaria
+- [ ] **T12: Moderar en Twitch y Kick** (M) — la moderación de Twitch funcionó en un vivo real; falta probar la de Kick
   - Acepta: borrar, timeout (1 min, 10 min, 1 h), ban con confirmación y desban; solo actúa sobre el canal propio; no aparece en líneas de TikTok.
   - Verifica: tests de permisos; prueba real con una cuenta secundaria.
   - Archivos: `src/actions.ts`, `public/lib/moderation.js`, `public/lib/feed.js`, `test/actions.test.ts`, `test/moderation.test.ts`
