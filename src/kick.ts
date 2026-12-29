@@ -1,0 +1,112 @@
+// API de Kick: https://docs.kick.com
+import { verifyKickSignature } from './kick-webhook.ts';
+
+export type KickAccount = { id: string; name: string };
+
+/** Eventos que se piden a Kick y los docks que los muestran. */
+const EVENTS = new Map([
+  ['chat.message.sent', ['chat']],
+  ['moderation.banned', ['chat']],
+  ['channel.followed', ['activity']],
+  ['channel.subscription.new', ['chat', 'activity']],
+  ['channel.subscription.renewal', ['chat', 'activity']],
+  ['channel.subscription.gifts', ['chat', 'activity']],
+  ['kicks.gifted', ['chat', 'activity']],
+]);
+
+/** Solo identifica al dueño del canal: a los eventos se suscribe la app con su propio permiso. */
+export function kickAuthorizeUrl(clientId: string, redirectUri: string, state: string, challenge: string): string {
+  const query = new URLSearchParams({
+    client_id: clientId,
+    redirect_uri: redirectUri,
+    response_type: 'code',
+    scope: 'user:read',
+    state,
+    code_challenge: challenge,
+    code_challenge_method: 'S256',
+  });
+  return `https://id.kick.com/oauth/authorize?${query}`;
+}
+
+async function getToken(env: Env, params: Record<string, string>): Promise<string> {
+  const body = new URLSearchParams({ client_id: env.KICK_CLIENT_ID, client_secret: env.KICK_CLIENT_SECRET, ...params });
+  const response = await fetch('https://id.kick.com/oauth/token', { method: 'POST', body });
+  if (!response.ok) throw new Error(`Kick no dio acceso (${response.status})`);
+  return ((await response.json()) as { access_token: string }).access_token;
+}
+
+async function api<T>(path: string, token: string, body?: unknown): Promise<T> {
+  const response = await fetch(`https://api.kick.com/public/v1/${path}`, {
+    method: body ? 'POST' : 'GET',
+    headers: { authorization: `Bearer ${token}`, ...(body ? { 'content-type': 'application/json' } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!response.ok) throw new Error(`${path}: ${response.status} ${await response.text()}`);
+  return ((await response.json()) as { data: T }).data;
+}
+
+/** El acceso del usuario se usa una vez y no se guarda. */
+export async function fetchKickAccount(env: Env, code: string, verifier: string, redirectUri: string): Promise<KickAccount> {
+  const token = await getToken(env, { grant_type: 'authorization_code', code, code_verifier: verifier, redirect_uri: redirectUri });
+  const [user] = await api<{ user_id: number; name: string }[]>('users', token);
+  return { id: String(user.user_id), name: user.name };
+}
+
+/** Crea las suscripciones que falten: Kick las quita si los avisos fallan más de un día. */
+export async function subscribeKick(env: Env, userId: string): Promise<Response> {
+  const headers = { 'cache-control': 'no-store' };
+  const account = await env.USERS.getByName(userId).kick();
+  if (!account) return Response.json({ user: null }, { headers });
+  try {
+    const token = await getToken(env, { grant_type: 'client_credentials' });
+    const path = 'events/subscriptions';
+    const current = await api<{ event: string }[] | null>(`${path}?broadcaster_user_id=${account.id}`, token);
+    const missing = [...EVENTS.keys()].filter((name) => !current?.some(({ event }) => event === name));
+    const results = missing.length
+      ? await api<{ name: string; error?: string }[]>(path, token, {
+        broadcaster_user_id: Number(account.id),
+        events: missing.map((name) => ({ name, version: 1 })),
+        method: 'webhook',
+      })
+      : [];
+    const failed = results.filter(({ error }) => error);
+    if (failed.length) console.error('Kick no aceptó:', JSON.stringify(failed));
+    return Response.json({ user: account.name, failed: failed.map(({ name }) => name) }, { headers });
+  } catch (error) {
+    console.error('Falló la suscripción a Kick:', (error as Error).message);
+    return Response.json({ error: 'Kick no respondió' }, { status: 502, headers });
+  }
+}
+
+// Kick puede cambiar la clave en cualquier momento. Los avisos rechazados mientras tanto los vuelve a enviar.
+const KEY_TTL_MS = 5 * 60 * 1000;
+let cachedKey = { pem: '', expiresAt: 0 };
+
+async function publicKey(): Promise<string> {
+  if (cachedKey.expiresAt <= Date.now()) {
+    const response = await fetch('https://api.kick.com/public/v1/public-key');
+    if (!response.ok) throw new Error(`Kick no dio su clave pública (${response.status})`);
+    const { data } = (await response.json()) as { data: { public_key: string } };
+    cachedKey = { pem: data.public_key, expiresAt: Date.now() + KEY_TTL_MS };
+  }
+  return cachedKey.pem;
+}
+
+/** Recibe un aviso de Kick y lo pasa a los docks abiertos. No se guarda nada. */
+export async function receiveKick(request: Request, env: Env): Promise<Response> {
+  const { headers } = request;
+  if (!headers.has('kick-event-signature')) return new Response(null, { status: 401 });
+  const text = await request.text();
+  if (!(await verifyKickSignature(headers, text, await publicKey()))) return new Response(null, { status: 401 });
+
+  const body = JSON.parse(text) as { broadcaster?: { user_id?: number } };
+  const type = headers.get('kick-event-type') ?? '';
+  const docks = EVENTS.get(type);
+  const channel = body.broadcaster?.user_id;
+  if (docks && channel) {
+    // Los repetidos los descarta el dock por id: aquí habría que guardarlos.
+    const event = { type, id: headers.get('kick-event-message-id'), at: Date.parse(headers.get('kick-event-message-timestamp')!), body };
+    await env.KICK.getByName(String(channel)).deliver(JSON.stringify(event), docks);
+  }
+  return new Response(null, { status: 200 });
+}

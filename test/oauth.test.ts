@@ -98,7 +98,7 @@ test('una cuenta permitida entra, se ve en /api/me y puede salir', async () => {
   for (const hidden of [secret, 'acceso', 'renueva']) assert.ok(!stored.includes(hidden));
 
   const headers = { cookie };
-  assert.deepEqual(await (await call('/api/me', { headers })).json(), { login: 'ana', name: 'Ana', reconnect: false, tiktok: null });
+  assert.deepEqual(await (await call('/api/me', { headers })).json(), { login: 'ana', name: 'Ana', reconnect: false, tiktok: null, kick: null });
   assert.equal((await call('/api/me')).status, 401);
   assert.equal((await call('/api/me', { headers: { cookie: `session=42.${crypto.randomUUID()}` } })).status, 401);
 

@@ -1,5 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import { decrypt, encrypt, isAllowed, isTokenValid, renewTokens, sha256, type Profile, type Tokens } from './oauth.ts';
+import type { KickAccount } from './kick.ts';
 import { closeDocks, openSubscriptions } from './twitch.ts';
 
 export const SESSION_SECONDS = 30 * 24 * 60 * 60;
@@ -30,12 +31,12 @@ export class User extends DurableObject<Env> {
     return secret;
   }
 
-  async me(secret: string): Promise<(Profile & { reconnect: boolean; tiktok: string | null }) | null> {
+  async me(secret: string): Promise<(Profile & { reconnect: boolean; tiktok: string | null; kick: string | null }) | null> {
     const { kv } = this.ctx.storage;
     const expiresAt = kv.get<number>(`session:${await sha256(secret)}`);
     const profile = kv.get<Profile>('profile');
     if (!profile || !expiresAt || expiresAt <= Date.now()) return null;
-    return { ...profile, reconnect: !kv.get('tokens'), tiktok: await this.tiktokUser() };
+    return { ...profile, reconnect: !kv.get('tokens'), tiktok: await this.tiktokUser(), kick: (await this.kick())?.name ?? null };
   }
 
   async logout(secret: string): Promise<void> {
@@ -50,6 +51,21 @@ export class User extends DurableObject<Env> {
     const { kv } = this.ctx.storage;
     if (user) kv.put('tiktok', user);
     else kv.delete('tiktok');
+  }
+
+  async kick(): Promise<KickAccount | null> {
+    return this.ctx.storage.kv.get<KickAccount>('kick') ?? null;
+  }
+
+  async setKick(account: KickAccount): Promise<void> {
+    this.ctx.storage.kv.put('kick', account);
+  }
+
+  /** Corta los docks abiertos, de Kick y de Twitch. */
+  async closeDocks(): Promise<void> {
+    const kick = await this.kick();
+    if (kick) await this.env.KICK.getByName(kick.id).close();
+    await closeDocks(this.env, this);
   }
 
   /** Secreto de las URLs de los docks. Se guarda cifrado, no como hash, para poder volver a mostrarlo. */
@@ -85,7 +101,7 @@ export class User extends DurableObject<Env> {
   async alarm(): Promise<void> {
     const profile = this.ctx.storage.kv.get<Profile>('profile');
     try {
-      if (!isAllowed(this.env.ALLOWED_TWITCH_LOGINS, profile?.login ?? '')) return await closeDocks(this.env, this);
+      if (!isAllowed(this.env.ALLOWED_TWITCH_LOGINS, profile?.login ?? '')) return await this.closeDocks();
       if (!(await openSubscriptions(this.env, this)).length) return;
     } catch (error) {
       console.error('Falló la revisión de cada hora:', (error as Error).message);

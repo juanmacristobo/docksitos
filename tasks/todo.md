@@ -64,16 +64,16 @@ Cada tarea termina con `npm test` y `npm run typecheck` en verde, además de su 
 
 ## Fase 3 — Kick
 
-- [ ] **T8: Conectar Kick y recibir sus eventos** (M)
-  - Acepta: el usuario conecta Kick; el webhook rechaza firmas falsas y repetidos; los eventos válidos llegan al dock por WebSocket.
+- [ ] **T8: Conectar Kick y recibir sus eventos** (M) — programada y con tests; falta registrar la app, publicar y ver un mensaje real
+  - Acepta: el usuario conecta Kick; el webhook rechaza firmas falsas y el dock descarta los repetidos por id; los eventos válidos llegan al dock por WebSocket.
   - Verifica: tests de firma y duplicados; un mensaje real de Kick visto en el dock.
-  - Archivos: `src/kick.ts`, `src/user.ts`, `src/index.ts`, `public/index.html`, `test/kick-webhook.test.ts`
+  - Archivos: `src/kick.ts`, `src/kick-relay.ts`, `src/user.ts`, `src/index.ts`, `public/index.html`, `test/kick-api.test.ts`
   - Depende de: Checkpoint B
 
-- [ ] **T9: Kick en los dos docks** (M)
+- [ ] **T9: Kick en los dos docks** (M) — programada y vista en el navegador con eventos de ejemplo; falta un vivo real
   - Acepta: el chat muestra mensajes con emotes e insignias, Kicks y subs; la actividad muestra follows, subs, subs regaladas y Kicks.
   - Verifica: tests del normalizador; vivo de prueba.
-  - Archivos: `public/lib/kick.js`, `public/chat.js`, `public/activity.js`, `test/kick.test.ts`
+  - Archivos: `public/lib/kick.js`, `public/lib/kick-socket.js`, `public/chat.js`, `public/activity.js`, `test/kick.test.ts`
   - Depende de: T8
 
 ### Checkpoint C
