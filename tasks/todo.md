@@ -110,7 +110,7 @@ Cada tarea termina con `npm test` y `npm run typecheck` en verde, además de su 
   - Archivos: `docs/consumo.md`
   - Depende de: T12
 
-- [ ] **T14: Guía para colegas** (S)
+- [ ] **T14: Guía para colegas** (S) — escrita; falta que un colega la siga solo
   - Acepta: README con instalación, privacidad y cómo desplegar una copia propia; un colega lo configura solo en menos de 5 minutos.
   - Verifica: que un colega lo haga sin ayuda.
   - Archivos: `README.md`
