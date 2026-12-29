@@ -104,7 +104,7 @@ Cada tarea termina con `npm test` y `npm run typecheck` en verde, además de su 
 
 ## Fase 5 — Cierre
 
-- [ ] **T13: Medir consumo** (S)
+- [ ] **T13: Medir consumo** (S) — medido sin vivo: 40 MB contra 241 MB; falta medir en un vivo y a las 4 h
   - Acepta: tabla con RAM y CPU de los docks actuales y los nuevos en un mismo vivo; los nuevos usan la mitad o menos; la memoria no sigue creciendo tras 4 h; cuota gratis usada por vivo.
   - Verifica: Administrador de tareas y panel de Cloudflare.
   - Archivos: `docs/consumo.md`
