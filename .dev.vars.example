@@ -9,3 +9,7 @@ TWITCH_CLIENT_SECRET=
 TOKEN_KEY=
 # Los nombres de usuario de Twitch que pueden entrar (el de twitch.tv/<nombre>), separados por comas. Vacía = nadie.
 ALLOWED_TWITCH_LOGINS=
+
+# https://kick.com/settings/developer → Create new. Redirect URL: https://<tu dirección>/auth/kick/callback. Webhooks activados: https://<tu dirección>/webhooks/kick
+KICK_CLIENT_ID=
+KICK_CLIENT_SECRET=
