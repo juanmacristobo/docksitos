@@ -3,21 +3,58 @@ import { twitchAsOwner } from './twitch.ts';
 
 /** Método, ruta y cuerpo de una llamada a la plataforma. */
 type Call = [method: string, path: string, body?: unknown];
-type Action = { action: 'send'; text: string };
+type Action =
+  | { action: 'send'; text: string }
+  | { action: 'delete'; messageId: string }
+  | { action: 'timeout'; userId: string; minutes: number }
+  | { action: 'ban' | 'unban'; userId: string };
 
 const MAX_LENGTH = 500;
+const TIMEOUT_MINUTES = [1, 10, 60];
 
 /** Lo que llega del dock, o null si algo no es exactamente lo esperado. */
 function parse(input: Record<string, unknown>): Action | null {
+  const read = (field: string, shape: RegExp) => {
+    const value = input[field];
+    return typeof value === 'string' && shape.test(value) ? value : null;
+  };
   const text = typeof input.text === 'string' ? input.text.trim() : '';
-  if (input.action === 'send') return text && [...text].length <= MAX_LENGTH ? { action: 'send', text } : null;
+  const messageId = read('messageId', /^[\w-]{1,64}$/);
+  const userId = read('userId', /^\d{1,20}$/);
+  const { action, minutes } = input;
+  switch (action) {
+    case 'send': return text && [...text].length <= MAX_LENGTH ? { action, text } : null;
+    case 'delete': return messageId ? { action, messageId } : null;
+    // Sin una duración válida no se manda nada: las dos plataformas lo tomarían como un ban permanente.
+    case 'timeout': return userId && TIMEOUT_MINUTES.includes(minutes as number) ? { action, userId, minutes: minutes as number } : null;
+    case 'ban':
+    case 'unban': return userId ? { action, userId } : null;
+  }
   return null;
 }
 
 /** El canal es siempre el del dueño del dock: el pedido no puede elegir otro. */
 const calls: Record<string, (channel: string, action: Action) => Call> = {
-  twitch: (id, { text }) => ['POST', 'chat/messages', { broadcaster_id: id, sender_id: id, message: text }],
-  kick: (id, { text }) => ['POST', 'chat', { type: 'user', broadcaster_user_id: Number(id), content: text }],
+  twitch(id, input) {
+    const channel = `broadcaster_id=${id}&moderator_id=${id}`;
+    switch (input.action) {
+      case 'send': return ['POST', 'chat/messages', { broadcaster_id: id, sender_id: id, message: input.text }];
+      case 'delete': return ['DELETE', `moderation/chat?${channel}&message_id=${input.messageId}`];
+      case 'timeout': return ['POST', `moderation/bans?${channel}`, { data: { user_id: input.userId, duration: input.minutes * 60 } }];
+      case 'ban': return ['POST', `moderation/bans?${channel}`, { data: { user_id: input.userId } }];
+      case 'unban': return ['DELETE', `moderation/bans?${channel}&user_id=${input.userId}`];
+    }
+  },
+  kick(id, input) {
+    const target = (userId: string) => ({ broadcaster_user_id: Number(id), user_id: Number(userId) });
+    switch (input.action) {
+      case 'send': return ['POST', 'chat', { type: 'user', broadcaster_user_id: Number(id), content: input.text }];
+      case 'delete': return ['DELETE', `chat/${input.messageId}`];
+      case 'timeout': return ['POST', 'moderation/bans', { ...target(input.userId), duration: input.minutes }];
+      case 'ban': return ['POST', 'moderation/bans', target(input.userId)];
+      case 'unban': return ['DELETE', 'moderation/bans', target(input.userId)];
+    }
+  },
 };
 
 const reply = (status: number, error?: string) =>
@@ -32,7 +69,7 @@ async function readDrop(response: Response): Promise<string | null> {
   return result.drop_reason?.message ?? 'no dijo por qué';
 }
 
-/** Escribe en el canal propio de Twitch o de Kick. */
+/** Escribe o modera en el canal propio de Twitch o de Kick. */
 export async function act(env: Env, userId: string, request: Request): Promise<Response> {
   const input = ((await request.json().catch(() => null)) ?? {}) as Record<string, unknown>;
   const action = parse(input);

@@ -103,3 +103,40 @@ test('sin Kick conectado lo dice, y Twitch sigue andando', async () => {
   assert.deepEqual(await act({ platform: 'kick', action: 'send', text: 'hola' }), { status: 409, error: 'Kick no está conectado.' });
   assert.equal((await act({ platform: 'twitch', action: 'send', text: 'hola' })).status, 200);
 });
+
+test('modera con la duración en la unidad de cada plataforma: segundos en Twitch, minutos en Kick', async () => {
+  const { act, calls, answerWith } = await createDock();
+  answerWith(() => new Response(null, { status: 204 }));
+  const user = { userId: '9' };
+  for (const platform of ['twitch', 'kick']) {
+    for (const action of [{ action: 'delete', messageId: 'm-1' }, { action: 'timeout', ...user, minutes: 10 }, { action: 'ban', ...user, minutes: 10 }, { action: 'unban', ...user }]) {
+      assert.deepEqual(await act({ platform, ...action }), { status: 200 });
+    }
+  }
+  const twitch = 'https://api.twitch.tv/helix/moderation';
+  const channel = 'broadcaster_id=42&moderator_id=42';
+  const kick = 'https://api.kick.com/public/v1';
+  const target = { broadcaster_user_id: 77, user_id: 9 };
+  assert.deepEqual(calls.map(({ method, url, body }) => [method, url, body]), [
+    ['DELETE', `${twitch}/chat?${channel}&message_id=m-1`, undefined],
+    ['POST', `${twitch}/bans?${channel}`, { data: { user_id: '9', duration: 600 } }],
+    ['POST', `${twitch}/bans?${channel}`, { data: { user_id: '9' } }],
+    ['DELETE', `${twitch}/bans?${channel}&user_id=9`, undefined],
+    ['DELETE', `${kick}/chat/m-1`, undefined],
+    ['POST', `${kick}/moderation/bans`, { ...target, duration: 10 }],
+    ['POST', `${kick}/moderation/bans`, target],
+    ['DELETE', `${kick}/moderation/bans`, target],
+  ]);
+});
+
+test('un pedido de moderación incompleto no sale: podría borrar todo el chat o banear para siempre', async () => {
+  const { act, calls } = await createDock();
+  for (const platform of ['twitch', 'kick', 'tiktok']) {
+    for (const bad of [
+      { action: 'delete' }, { action: 'delete', messageId: '' }, { action: 'delete', messageId: '1&x=2' }, { action: 'delete', messageId: '../bans' },
+      { action: 'timeout', userId: '9' }, { action: 'timeout', userId: '9', minutes: 0 }, { action: 'timeout', userId: '9', minutes: '10' },
+      { action: 'ban' }, { action: 'ban', userId: 9 }, { action: 'ban', userId: '9&broadcaster_id=1' }, { action: 'unban', userId: '' },
+    ]) assert.equal((await act({ platform, ...bad })).status, 400, JSON.stringify(bad));
+  }
+  assert.equal(calls.length, 0);
+});

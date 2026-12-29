@@ -5,6 +5,7 @@ import { connectTwitch } from './lib/eventsub.js';
 import { createFeed } from './lib/feed.js';
 import { readKickChat } from './lib/kick-chat.js';
 import { connectKick } from './lib/kick-socket.js';
+import { canModerate, createModeration } from './lib/moderation.js';
 import { createStatus } from './lib/status.js';
 import { pollViewers } from './lib/viewers.js';
 
@@ -17,7 +18,17 @@ const list = /** @type {HTMLElement} */ (document.querySelector('#feed'));
 const composerForm = /** @type {HTMLFormElement} */ (document.querySelector('#composer'));
 const result = /** @type {HTMLElement} */ (document.querySelector('#result'));
 const key = location.hash.slice(1);
-const feed = createFeed(list, { max: 200, newestFirst: false });
+
+/** @param {string} text */
+function say(text, failed = true) {
+  result.textContent = text;
+  result.dataset.state = failed ? 'error' : 'done';
+}
+const moderate = createModeration(key, /** @type {HTMLDialogElement} */ (document.querySelector('#moderation')), {
+  say,
+  remove: (removal) => feed.remove(removal),
+});
+const feed = createFeed(list, { max: 200, newestFirst: false, canSelect: canModerate, onSelect: moderate });
 
 async function loadBadges() {
   const response = await fetch('/api/twitch/badges', { headers: { authorization: `Bearer ${key}` } });
@@ -37,7 +48,7 @@ connectTwitch({
   onStatus: (change) => status.show('twitch', change),
 });
 if (key) {
-  const composer = createComposer(key, composerForm, (text) => { result.textContent = text; });
+  const composer = createComposer(key, composerForm, say);
   composerForm.hidden = false;
   // Sin insignias el chat igual sirve.
   loadBadges().catch((error) => console.error('No se cargaron las insignias:', error));

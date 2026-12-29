@@ -93,10 +93,10 @@ Cada tarea termina con `npm test` y `npm run typecheck` en verde, además de su 
   - Archivos: `src/actions.ts`, `src/kick.ts`, `src/user.ts`, `public/lib/composer.js`, `public/chat.html`, `test/actions.test.ts`
   - Depende de: T9
 
-- [ ] **T12: Moderar en Twitch y Kick** (M)
+- [ ] **T12: Moderar en Twitch y Kick** (M) — programada y con tests; falta probarla con una cuenta secundaria
   - Acepta: borrar, timeout (1 min, 10 min, 1 h), ban con confirmación y desban; solo actúa sobre el canal propio; no aparece en líneas de TikTok.
   - Verifica: tests de permisos; prueba real con una cuenta secundaria.
-  - Archivos: `src/actions.ts`, `public/chat.js`, `public/lib/feed.js`, `test/actions.test.ts`
+  - Archivos: `src/actions.ts`, `public/lib/moderation.js`, `public/lib/feed.js`, `test/actions.test.ts`, `test/moderation.test.ts`
   - Depende de: T11
 
 ### Checkpoint D

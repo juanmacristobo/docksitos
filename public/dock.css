@@ -41,6 +41,7 @@ body {
 #composer input { flex: 1; min-width: 0; min-height: 28px; padding: 0 8px; border: 1px solid #888; border-radius: 4px; background: #1b1b1f; color: #eee; font: inherit; }
 #composer input:read-only { opacity: .6; }
 #result { margin: 0; padding: 4px 8px; color: #ffb84d; font-size: 13px; }
+#result[data-state="done"] { color: #ccc; }
 #result:empty { display: none; }
 
 #feed { margin: 0; padding: 0; list-style: none; overflow-wrap: anywhere; }
@@ -57,6 +58,21 @@ body {
 .platform, .badge { width: 16px; height: 16px; vertical-align: -3px; }
 .tag { padding: 0 4px; border: 1px solid #888; border-radius: 3px; color: #ccc; font-size: 11px; }
 .emote { width: 24px; height: 24px; margin-block: -2px; vertical-align: middle; }
+
+#feed .select { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+#feed .select:hover { text-decoration: underline; }
+
+#moderation { width: min(280px, calc(100vw - 16px)); padding: 12px; border: 1px solid #888; border-radius: 6px; background: #1b1b1f; color: #eee; overflow-wrap: anywhere; }
+#moderation::backdrop { background: #000a; }
+#moderation h2 { margin: 0 0 4px; font-size: 15px; }
+#moderation p { max-height: 4.4em; margin: 0 0 8px; overflow: auto; color: #aaa; font-size: 13px; }
+#moderation > button, #moderation form button { width: 100%; }
+#moderation div { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; }
+#moderation span { width: 100%; font-size: 13px; }
+#moderation div button { flex: 1; white-space: nowrap; }
+#moderation button { min-height: 30px; margin: 3px 0; padding: 2px 6px; border: 1px solid #666; border-radius: 4px; background: var(--notice); color: #eee; font: inherit; font-size: 13px; cursor: pointer; }
+#moderation button:hover { border-color: #aaa; }
+#moderation [data-asking="true"] { border-color: #ff6b6b; background: #8f1d1d; color: #fff; }
 
 /* Flota sobre el final del chat, sin importar qué haya debajo. */
 .newer {

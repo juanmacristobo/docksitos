@@ -122,8 +122,12 @@ function renderBadge({ id, label, image }, known) {
   return badge;
 }
 
-/** `[ícono] - Usuario: acción — texto` @param {FeedEvent} event @param {Badges} known @param {boolean} withTime */
-function renderLine(event, known, withTime) {
+/**
+ * `[ícono] - Usuario: acción — texto`
+ * @param {FeedEvent} event @param {Badges} known @param {boolean} withTime
+ * @param {(() => void) | false} [onSelect] Al pulsar el nombre.
+ */
+function renderLine(event, known, withTime, onSelect) {
   const line = document.createElement('li');
   const content = element('div', 'content');
   line.append(content);
@@ -141,7 +145,15 @@ function renderLine(event, known, withTime) {
   const user = element('bdi', 'user', event.user);
   user.style.fontWeight = '600';
   user.style.color = readableColor(event.color) ?? '';
-  content.append(user, ': ');
+  if (onSelect) {
+    const button = element('button', 'select');
+    button.title = `Moderar a ${event.user}`;
+    button.append(user);
+    button.addEventListener('click', onSelect);
+    content.append(button, ': ');
+  } else {
+    content.append(user, ': ');
+  }
 
   const action = describe(event);
   if (action) line.className = 'notice';
@@ -164,9 +176,14 @@ function renderLine(event, known, withTime) {
 /**
  * Lista de eventos dentro de su contenedor con desplazamiento, que es el padre de `list`.
  * @param {HTMLElement} list
- * @param {{ max: number, newestFirst: boolean }} options `newestFirst`: actividad, con hora. Si no, chat: lo nuevo abajo.
+ * @param {{
+ *   max: number,
+ *   newestFirst: boolean,
+ *   canSelect?: (event: FeedEvent) => boolean,
+ *   onSelect?: (event: FeedEvent) => void,
+ * }} options `newestFirst`: actividad, con hora. Si no, chat: lo nuevo abajo.
  */
-export function createFeed(list, { max, newestFirst }) {
+export function createFeed(list, { max, newestFirst, canSelect, onSelect }) {
   const scroller = /** @type {HTMLElement} */ (list.parentElement);
   /** De la más vieja a la más nueva, incluidas las que esperan su cuadro. @type {Map<string, { event: FeedEvent, line: HTMLElement }>} */
   const lines = new Map();
@@ -212,7 +229,7 @@ export function createFeed(list, { max, newestFirst }) {
         }
         return;
       }
-      const line = renderLine(event, known, newestFirst);
+      const line = renderLine(event, known, newestFirst, !!canSelect?.(event) && (() => onSelect?.(event)));
       lines.set(key, { event, line });
       // Con la página oculta no hay cuadros: las líneas esperan aquí, con el mismo tope.
       if (pending.push(line) === 1) requestAnimationFrame(flush);

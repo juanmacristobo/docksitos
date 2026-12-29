@@ -18,5 +18,19 @@
   <input name="text" maxlength="500" placeholder="Escribe un mensaje" aria-label="Mensaje" autocomplete="off">
   <button type="submit" aria-label="Enviar" title="Enviar">➤</button>
 </form>
+<dialog id="moderation" aria-labelledby="moderation-title">
+  <h2 id="moderation-title"></h2>
+  <p></p>
+  <button type="button" data-action="delete">Borrar mensaje</button>
+  <div role="group" aria-labelledby="moderation-timeout">
+    <span id="moderation-timeout">Silenciar por:</span>
+    <button type="button" data-action="timeout" data-minutes="1">1 min</button>
+    <button type="button" data-action="timeout" data-minutes="10">10 min</button>
+    <button type="button" data-action="timeout" data-minutes="60">1 h</button>
+  </div>
+  <button type="button" data-action="ban">Banear</button>
+  <button type="button" data-action="unban">Quitar silencio o ban</button>
+  <form method="dialog"><button autofocus>Cerrar</button></form>
+</dialog>
 <script type="module" src="chat.js"></script>
 </html>
