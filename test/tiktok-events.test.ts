@@ -66,3 +66,10 @@ test('lo que no encaja o llega incompleto da null', () => {
     assert.doesNotThrow(() => fromTikTok(chat.type, { ...chat.data, user: { ...chat.data.user, badges } }));
   }
 });
+
+test('avisa quién se une al vivo, y nada más de ese tipo de mensaje', () => {
+  const data = { common: { msgId: '9' }, user: { userId: '7', nickname: 'Ana' }, action: 1 };
+  const event = fromTikTok('WebcastMemberMessage', data, 5);
+  assert.deepEqual(event, { id: '9', platform: 'tiktok', kind: 'join', user: 'Ana', userId: '7', at: 5, badges: undefined });
+  assert.equal(fromTikTok('WebcastMemberMessage', { ...data, action: 3 }), null);
+});

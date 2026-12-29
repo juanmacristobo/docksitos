@@ -6,8 +6,8 @@ export type FeedEvent = {
   /** Id de la plataforma: descarta repetidos y, en mensajes, permite moderar. */
   id: string;
   platform: 'twitch' | 'kick' | 'tiktok';
-  /** tip = bits o Kicks; gift y chest = TikTok; redeem = puntos de canal. */
-  kind: 'message' | 'tip' | 'gift' | 'chest' | 'share' | 'follow' | 'sub' | 'subgift' | 'raid' | 'redeem';
+  /** tip = bits o Kicks; gift, chest y join = TikTok; redeem = puntos de canal. */
+  kind: 'message' | 'tip' | 'gift' | 'chest' | 'join' | 'share' | 'follow' | 'sub' | 'subgift' | 'raid' | 'redeem';
   user: string;
   userId?: string;
   /** Milisegundos desde 1970. */

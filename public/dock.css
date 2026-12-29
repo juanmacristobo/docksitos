@@ -34,6 +34,8 @@ body {
 /* Invertida, el navegador deja la vista pegada abajo mientras nadie suba a leer. */
 .chat { display: flex; flex-direction: column-reverse; }
 
+#joined { flex: none; margin: 0; padding: 2px 8px 2px 11px; overflow: hidden; color: #bbb; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+
 #composer { display: flex; align-items: center; gap: 4px; padding: 4px; border-top: 1px solid #333; }
 #composer button { flex: none; min-width: 28px; min-height: 28px; padding: 0; border: 1px solid transparent; border-radius: 4px; background: none; color: #eee; font: inherit; cursor: pointer; }
 #composer [aria-pressed="true"] { border-color: #888; background: var(--notice); }

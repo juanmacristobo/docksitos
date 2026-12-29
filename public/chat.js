@@ -2,7 +2,7 @@
 import { createComposer } from './lib/composer.js';
 import { connectTikTok } from './lib/euler.js';
 import { connectTwitch } from './lib/eventsub.js';
-import { createFeed } from './lib/feed.js';
+import { createFeed, describe } from './lib/feed.js';
 import { readKickChat } from './lib/kick-chat.js';
 import { connectKick } from './lib/kick-socket.js';
 import { canModerate, createModeration } from './lib/moderation.js';
@@ -17,7 +17,15 @@ const tiktokButton = /** @type {HTMLButtonElement} */ (document.querySelector('#
 const list = /** @type {HTMLElement} */ (document.querySelector('#feed'));
 const composerForm = /** @type {HTMLFormElement} */ (document.querySelector('#composer'));
 const result = /** @type {HTMLElement} */ (document.querySelector('#result'));
+const joined = /** @type {HTMLElement} */ (document.querySelector('#joined'));
 const key = location.hash.slice(1);
+
+/** Una sola línea que se reemplaza, como en TikTok: en un vivo entra más gente de la que escribe. @param {import('./lib/types').FeedEvent} event */
+function showJoined(event) {
+  /** @type {HTMLElement} */ (joined.querySelector('bdi')).textContent = event.user;
+  /** @type {HTMLElement} */ (joined.querySelector('span')).textContent = describe(event);
+  joined.hidden = false;
+}
 
 /** @param {string} text */
 function say(text, failed = true) {
@@ -65,12 +73,13 @@ if (key) {
   pollViewers(key, status.count);
   const connect = connectTikTok({
     key,
-    onEvent: feed.add,
+    onEvent: (event) => (event.kind === 'join' ? showJoined(event) : feed.add(event)),
     onViewers: (count) => status.count({ tiktok: count }),
     onStatus: (change) => {
       // El número vuelve a llegar solo en cuanto se conecta.
       status.count({ tiktok: undefined });
       status.show('tiktok', change);
+      joined.hidden = true;
       tiktokButton.hidden = !change.offline;
     },
   });

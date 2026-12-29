@@ -17,6 +17,7 @@ function toParts({ comment, emotes }) {
 }
 
 const FAN_CLUB = 10;
+const JOINED = 1;
 
 /** El corazón del club de fans. TikTok lo manda gris cuando la membresía se venció, y no lo manda a quien no es miembro. @param {any[] | undefined} badges */
 function clubBadge(badges) {
@@ -69,6 +70,8 @@ export function fromTikTok(type, data, at = Date.now()) {
       if (action.includes('follow')) return { ...common, kind: 'follow' };
       return action.includes('share') ? { ...common, kind: 'share' } : null;
     }
+    case 'WebcastMemberMessage':
+      return data.action === JOINED ? { ...common, kind: 'join' } : null;
     case 'WebcastGiftMessage': {
       const gift = data.giftDetails;
       if (!gift) return null;

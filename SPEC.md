@@ -55,6 +55,7 @@ Una sola línea de tiempo, con filtro por plataforma. Cada línea muestra de qu�
 - **Twitch y Kick:** mensajes con color, insignias, emotes nativos y respuestas; bits/Kicks, subs y regalos de subs en línea; raids de Twitch.
 - **TikTok:** mensajes, regalos (nombre, cantidad y monedas), compartidos, follows y **cofres** (quién lo tiró, monedas y para cuántas personas). Junto al nombre, el corazón del club de fans: naranja si es miembro, gris si se le venció y nada si no lo es.
 - **Regalos en racha de TikTok:** una sola línea que se actualiza, no una por cada repetición.
+- **Quién se une en TikTok:** una sola línea al pie del chat que se reemplaza, como en la app. No ocupa lugar entre los mensajes ni se acumula.
 - **Escribir:** un campo de texto que envía a Twitch, a Kick o a ambos.
 - **Moderar en Twitch y Kick:** borrar mensaje, timeout (1 min, 10 min, 1 h), ban y desban. El ban pide confirmación.
 - **TikTok es solo lectura:** se modera desde la app o desde LiveCenter.

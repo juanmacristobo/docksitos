@@ -31,6 +31,7 @@ export function describe({ kind, platform, amount, label, people }) {
       const coins = amount == null ? '' : ` de ${count(amount, 'moneda', 'monedas')}`;
       return `tiró un cofre${coins}${people == null ? '' : ` para ${count(people, 'persona', 'personas')}`}`;
     }
+    case 'join': return 'se unió';
     case 'share': return 'compartió el vivo';
     case 'follow': return 'empezó a seguir el canal';
     // Kick manda 1 mes en las subs nuevas.
